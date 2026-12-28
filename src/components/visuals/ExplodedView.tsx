@@ -37,8 +37,6 @@ export interface ExplodedDrawing {
   alt: string;
   // The part everything else moves away from. It stays centred.
   anchor?: string;
-  // A single render of the finished machine, shown until the parts start to move.
-  whole?: { src: string; x: number; y: number; w: number; h: number };
   maxZoom: number;
 }
 
@@ -49,7 +47,7 @@ const SHIFT = { left: "0", right: "-100%", center: "-50%" };
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 
-function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, sheet: HTMLImageElement, whole: HTMLImageElement | null, e: number) {
+function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, sheet: HTMLImageElement, e: number) {
   const { frame } = d;
   const scale = ctx.canvas.width / frame.width;
   const g = ease(e);
@@ -88,16 +86,8 @@ function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, sheet: HTMLImag
     (scale * frame.height - zoom * (top + bottom)) / 2,
   );
 
-  if (e > 0 || !whole) {
-    for (const { p, x, y } of placed) {
-      ctx.drawImage(sheet, p.sx, p.sy, p.w * DENSITY, p.h * DENSITY, x, y, p.w, p.h);
-    }
-  }
-  const cover = 1 - clamp(e / 0.05);
-  if (whole && d.whole && cover > 0) {
-    ctx.globalAlpha = cover;
-    ctx.drawImage(whole, d.whole.x - base.dx * g, d.whole.y - base.dy * g, d.whole.w, d.whole.h);
-    ctx.globalAlpha = 1;
+  for (const { p, x, y } of placed) {
+    ctx.drawImage(sheet, p.sx, p.sy, p.w * DENSITY, p.h * DENSITY, x, y, p.w, p.h);
   }
 }
 
@@ -118,7 +108,6 @@ export function ExplodedView({ drawing, flip = false, children }: {
     if (!ctx || !track.current || !pinned.current || !stage.current) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sheet = new Image();
-    const whole = drawing.whole ? new Image() : null;
     let queued = 0;
     let ready = false;
 
@@ -128,7 +117,7 @@ export function ExplodedView({ drawing, flip = false, children }: {
       const room = track.current.offsetHeight - pinned.current.offsetHeight;
       const top = parseFloat(getComputedStyle(pinned.current).top) || 0;
       const p = still.matches || room <= 0 ? 1 : clamp((top - track.current.getBoundingClientRect().top) / room);
-      draw(ctx, drawing, sheet, whole, clamp((p - 0.06) / 0.72));
+      draw(ctx, drawing, sheet, clamp((p - 0.06) / 0.72));
       stage.current.style.setProperty("--labels", String(ease((p - 0.74) / 0.12)));
     };
     const queue = () => { if (!queued) queued = requestAnimationFrame(render); };
@@ -148,8 +137,7 @@ export function ExplodedView({ drawing, flip = false, children }: {
       if (!entry.isIntersecting) return;
       loader.disconnect();
       sheet.src = drawing.sheet;
-      if (whole && drawing.whole) whole.src = drawing.whole.src;
-      Promise.all([sheet.decode(), whole?.decode()]).then(() => { ready = true; queue(); }).catch(() => {});
+      sheet.decode().then(() => { ready = true; queue(); }).catch(() => {});
     }, { rootMargin: "150% 0px" });
     loader.observe(track.current);
 

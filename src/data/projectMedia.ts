@@ -17,10 +17,10 @@ export const PROJECT_IMAGES: Record<string, ProjectImage[]> = {
       caption: "The 2025 drone. CAD by the UMass ASME IAM3D team.",
     },
     {
-      src: "/images/projects/rover-assembled.webp?v=2",
+      src: "/images/projects/rover-assembled.webp?v=3",
       alt: "CAD render of a four-wheeled rover with a digging arm, a claw, and a collection bucket",
-      width: 1486,
-      height: 1289,
+      width: 1633,
+      height: 1408,
       caption: "The 2026 excavation rover. CAD by the UMass ASME IAM3D team.",
     },
   ],

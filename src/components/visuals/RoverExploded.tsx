@@ -1,19 +1,18 @@
 import React from "react";
 import Link from "next/link";
 import { ExplodedDrawing, ExplodedView } from "@/components/visuals/ExplodedView";
-import { ROVER_ASSEMBLED, ROVER_PARTS } from "@/data/roverParts";
+import { ROVER_PARTS } from "@/data/roverParts";
 
 const ROVER: ExplodedDrawing = {
   parts: ROVER_PARTS,
-  sheet: "/images/projects/rover-parts.webp?v=2",
-  whole: { src: "/images/projects/rover-assembled.webp?v=2", ...ROVER_ASSEMBLED },
+  sheet: "/images/projects/rover-parts.webp?v=3",
   anchor: "base",
   maxZoom: 1.9,
   frame: { left: -70, top: -10, width: 970, height: 930 },
   start: {
     claw: 0, act30a: 0.02, act30b: 0.02, act50: 0.06, uparm: 0.06, aservo: 0.08, lowarm: 0.12,
     bucket: 0.02, trackL: 0.1, trackR: 0.1, cover: 0.16, battery: 0.16, linkarm: 0.2, bservo: 0.22,
-    camera: 0.2, driver: 0.28, boards: 0.28, plate: 0.32, sservo: 0.38, ring: 0.42,
+    camera: 0.2, driver: 0.28, driver2: 0.28, boards: 0.28, plate: 0.32, platef: 0.32, sservo: 0.38, ring: 0.42,
     wheelFL: 0.2, wheelBL: 0.2, wheelFR: 0.2, wheelBR: 0.2,
     mplateFL: 0.28, mplateBL: 0.28, mplateFR: 0.28, mplateBR: 0.28,
     motorFL: 0.36, motorBL: 0.36, motorFR: 0.36, motorBR: 0.36,
