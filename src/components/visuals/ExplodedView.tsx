@@ -133,7 +133,9 @@ export function ExplodedView({ drawing, flip = false, children }: {
     };
     const queue = () => { if (!queued) queued = requestAnimationFrame(render); };
     const resize = () => {
-      const width = Math.round(stage.current!.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
+      // The observer can still fire once after the page has been left.
+      if (!stage.current) return;
+      const width = Math.round(stage.current.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
       if (ctx.canvas.width !== width) {
         ctx.canvas.width = width;
         ctx.canvas.height = Math.round((width * frame.height) / frame.width);
