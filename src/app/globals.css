@@ -55,31 +55,10 @@ body {
   background-size: 16px 16px;
 }
 
-/* Ambient Soft Halo Fade In / Fade Out Breathing */
-@keyframes softGlowBreathe {
-  0%, 100% {
-    opacity: 0.15;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(1.1);
-  }
-}
-
-.animate-soft-glow {
-  animation: softGlowBreathe 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
 /* Neo-modern Card Borders with solid depth */
 .neo-card {
   background-color: var(--card-bg);
   border: 1.5px solid var(--card-border);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.neo-card:hover {
-  transform: translateY(-2px);
 }
 
 .light .neo-card {
@@ -88,6 +67,28 @@ body {
 
 .dark .neo-card {
   box-shadow: 3px 3px 0px 0px rgba(0, 0, 0, 0.6);
+}
+
+@layer components {
+  /* Orange dark enough for text on light backgrounds, full orange on dark ones */
+  .text-accent {
+    @apply text-brand-emberDeep dark:text-brand-ember;
+  }
+  .section-title {
+    @apply text-4xl sm:text-5xl font-display font-bold tracking-tight leading-[1.08] text-brand-navy dark:text-white max-w-2xl;
+    text-wrap: balance;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-base font-bold text-brand-charcoal bg-brand-ember hover:bg-brand-amber transition-colors;
+  }
+  .text-link {
+    @apply py-2 text-base font-semibold text-brand-navy dark:text-white underline underline-offset-4 decoration-brand-ember decoration-2 hover:decoration-4;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #FF5722;
+  outline-offset: 3px;
 }
 
 /* Tactile Neo-Brutalist Buttons */
@@ -102,6 +103,49 @@ body {
 .neo-btn:active {
   transform: translate(2px, 2px);
   box-shadow: none !important;
+}
+
+/* Rover that comes apart as you scroll: a tall track with a pinned, full-height view */
+.exploded-track {
+  height: 280vh;
+}
+
+.exploded-pinned {
+  position: sticky;
+  top: 4rem;
+  height: calc(100svh - 4rem);
+}
+
+/* As wide as fits under the text (beside it on large screens). --shape is the drawing's width over its height. */
+.exploded-stage {
+  width: min(100%, calc((100svh - 23rem) * var(--shape)));
+}
+
+@media (min-width: 640px) {
+  .exploded-stage {
+    width: min(100%, calc((100svh - 27rem) * var(--shape)));
+  }
+}
+
+@media (min-width: 1024px) {
+  .exploded-stage {
+    width: min(100%, calc((100svh - 6rem) * var(--shape)));
+  }
+}
+
+/* No scroll effect for reduced motion or very short screens: show it already apart */
+@media (prefers-reduced-motion: reduce), (max-height: 35rem) {
+  .exploded-track,
+  .exploded-pinned {
+    position: static;
+    height: auto;
+  }
+  .exploded-pinned {
+    padding-block: 2.5rem;
+  }
+  .exploded-stage {
+    width: min(100%, 36rem);
+  }
 }
 
 /* Browser Window Header Dots */

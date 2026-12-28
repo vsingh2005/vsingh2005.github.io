@@ -389,83 +389,83 @@ class EdgeFoodWasteDetector:
   {
     id: "asme-mechatronics",
     slug: "asme-mechatronics",
-    title: "Autonomous Payload Drone & Off-Terrain Rover",
-    subtitle: "Mechanical Prototyping, Telemetry, and CNC Components",
+    title: "Payload Drone & Excavation Rover",
+    subtitle: "A racing drone in 2025, a digging rover in 2026",
     category: "Embedded & Hardware",
-    period: "Aug 2024 - Present",
+    period: "Sep 2024 - Present",
     featured: true,
-    award: "2nd Place Global (ASME IAM3D)",
-    summary: "Led the electrical and prototyping subteam to design an articulated payload delivery drone and rover, taking 2nd Place Globally among 40+ international university teams in the ASME IAM3D competition.",
-    role: "Electrical & Prototyping Subteam Lead",
-    organization: "ASME UMass Amherst Mechatronics Team",
-    technologies: ["SolidWorks", "CNC Machining", "Embedded Telemetry", "3D Printing", "Embedded C", "I2C/SPI/UART", "Motor Drivers"],
+    award: "2nd place globally at ASME IAM3D, for the drone",
+    summary: "I've worked on two 3D-printed machines with the UMass ASME team. The first is a racing drone that picks up a small cube, which took 2nd place globally against 40+ universities. The second is an excavation rover, where I led the three-person controls subteam.",
+    role: "Drone team member, then controls subteam lead on the rover",
+    organization: "ASME IAM3D team, UMass Amherst",
+    technologies: ["Teensy 4.0", "ExpressLRS radio", "BTS7960 motor drivers", "LiPo and 5 V power", "SolidWorks", "3D printing (PLA)"],
     metrics: [
-      { label: "Global Standing", value: "2nd Place", description: "Outperformed 40+ international universities" },
-      { label: "Payload Capacity", value: "4.5 kg", description: "Optimized lightweight structural strength" },
-      { label: "Telemetry Rate", value: "50 Hz", description: "Reliable real-time sensor packet transmission" }
+      { label: "Drone", value: "2nd place globally", description: "More than 40 universities competed" },
+      { label: "Grabber test", value: "400+ cycles", description: "The drone's grabber opened and closed for about 10 minutes, and its servo stayed near room temperature" },
+      { label: "Rover size", value: "29.5 x 24.7 x 30.4 cm", description: "The rules allowed a 30.48 cm cube" }
     ],
-    problem: "Rough terrain traversal and aerial payload drops require strict weight limits, strong vibration tolerance, and robust radio telemetry under competitive time constraints.",
+    problem: "IAM3D asks student teams to design and 3D-print a working vehicle. In 2025 that was a drone that could race and carry a one-inch cube, with its motors no more than 33 cm apart. In 2026 it was a rover that could dig, lift, and store material, and still fit inside a 30.48 cm cube.",
     architecture: {
-      title: "Mechatronic Hardware & Telemetry System",
-      description: "Dual ground and aerial robotics integrated with real-time feedback loops and synchronized controls.",
+      title: "Rover control system",
+      description: "My subteam built the rover's electronics. A driver steers it by radio, and a Teensy 4.0 turns those commands into movement in the wheels, arm, and claw.",
       points: [
-        "CNC-machined aluminum 6061 frame paired with custom 3D-printed brackets.",
-        "ARM Cortex microcontroller running closed-loop motor drivers.",
-        "Telemetry feedback logging IMU, ultrasonic distance, and battery health via SPI/I2C buses.",
-        "Precision payload latching mechanism with optical distance sensors."
+        "Radio: an ExpressLRS receiver sends the driver's stick positions to the Teensy.",
+        "Stall cutoff: the motor drivers report how much current each motor is drawing. If a motor jams, the current jumps and the Teensy shuts it off.",
+        "Power: the motors run on 14.8 V from the battery, and the control electronics run on a separate 5 V supply.",
+        "Steering feel: small stick movements are softened, so the driver can make fine adjustments and still reach full speed."
       ]
     },
     keyFeatures: [
-      "CNC parts modeled in SolidWorks with finite element stress analysis.",
-      "Sensor telemetry protocol designed for low signal dropout in RF-heavy settings.",
-      "Quick-swap battery distribution harness with over-current safety shutoffs.",
-      "Design reviews conducted according to ASME IAM3D competition rules."
+      "The rover's upper body turns on a slewing ring, so the arm can swing around while the wheels stay put.",
+      "The drone's electronics sit in a box that slides into the chassis. When a frame broke, the team could swap it and keep the wiring.",
+      "The drone's grabber is a servo with flexible fingers. It replaced the previous year's electromagnet, which had to land within millimeters of the payload."
     ],
     results: [
-      "Awarded 2nd Place Globally at the ASME IAM3D competition.",
-      "Achieved 100% mission payload drop success across all competitive trials.",
-      "Set team records for autonomous course traversal speed."
+      "The drone's blade guards first snapped into place, but they rattled in flight. The team switched them to screws.",
+      "A bad solder joint kept burning out a capacitor on the drone, so every connection in its electronics was redone.",
+      "On the rover, the team replaced several faulty Teensy boards and repaired a motor drive that arrived with a defect.",
+      "The rover's claw broke when it closed out of line, and was reprinted."
     ],
     links: {}
   },
   {
     id: "doe-wind-turbine",
     slug: "doe-wind-turbine",
-    title: "Offshore Wind Turbine 24V Power & Telemetry System",
-    subtitle: "Power Electronics, LTSpice Simulation, and Regulation",
+    title: "Wind Turbine Power & Controls",
+    subtitle: "Turning uneven wind into steady, safe power",
     category: "Embedded & Hardware",
-    period: "Sept 2025 - Present",
+    period: "Sep 2025 - Present",
     featured: true,
-    summary: "Led a 6-engineer electrical subteam in modeling, simulating, and testing a 24V power regulation and sensor telemetry circuit for the U.S. DOE Collegiate Wind Competition.",
-    role: "Electrical Subteam Lead (6 Engineers)",
-    organization: "U.S. Department of Energy Collegiate Wind Competition",
-    technologies: ["LTSpice", "Power Electronics", "PCB Simulation", "24V Power Regulation", "Embedded C", "Sensor Telemetry"],
+    summary: "A small wind turbine for the U.S. Department of Energy's Collegiate Wind Competition. I led the electrical subteam, which built the electronics that turn its uneven output into usable power and shut it down safely. I also machined some of its parts.",
+    role: "Electrical subteam lead, plus CNC machining",
+    organization: "UMass Amherst Collegiate Wind Competition team",
+    technologies: ["Arduino Uno", "C++", "Three-phase rectifier", "Buck converters", "Relays", "CNC machining"],
     metrics: [
-      { label: "DOE Compliance", value: "100%", description: "Passed all electrical safety and load benchmarks" },
-      { label: "Team Size", value: "6 Engineers", description: "Schematic reviews, milestones, and circuit assembly" },
-      { label: "Voltage Output", value: "24V +/- 0.5%", description: "Stable output during dynamic wind-load changes" }
+      { label: "First spin", value: "about 9 m/s", description: "The wind speed where the first prototype started on its own" },
+      { label: "Peak voltage", value: "7.5 V at 13 m/s", description: "Estimated power at that wind speed was 81 to 128 W" },
+      { label: "Final rotor", value: "39.81 W predicted", description: "From the team's calculations for the redesigned rotor" }
     ],
-    problem: "Turbine generators experience unpredictable aerodynamic spikes, demanding fast-acting voltage regulation circuits that protect measurement sensors from power surges.",
+    problem: "A turbine's voltage rises and falls with the wind. The controller has to get as much power as it can in light wind, hold steady in strong wind, and stop the turbine if the load is disconnected or someone hits the emergency stop.",
     architecture: {
-      title: "Power Regulation & Telemetry Setup",
-      description: "Synchronous DC-DC conversion with surge clamping and isolated telemetry sensors.",
+      title: "Power and control",
+      description: "The generator makes three-phase AC. A rectifier turns that into DC, which goes to a bank of resistors that acts as the load. An Arduino Uno reads the voltages and rotor speed, then decides what to switch.",
       points: [
-        "Rectified 3-phase turbine power conditioned through a high-efficiency DC-DC buck-boost converter.",
-        "LTSpice modeling for transient spikes and thermal dissipation under 120% overload conditions.",
-        "Microcontroller telemetry tracking RPM, coil temperature, and live power generation.",
-        "Opto-isolated safety disconnect relays for emergency over-voltage protection."
+        "Six states: startup, power curve, rated power, durability, stop, and automatic restart.",
+        "In light wind (5 to 10 m/s), the Arduino picks the load resistance that draws the most power.",
+        "Above 48 V, a relay switches in a converter that holds the output near 45 V.",
+        "A second converter supplies 5 V to the Arduino and the relay drivers.",
+        "Relays brake the turbine in an emergency."
       ]
     },
     keyFeatures: [
-      "LTSpice simulations showing zero voltage overshoot under sudden wind gusts.",
-      "Optimized PCB trace layout to minimize noise and resistance.",
-      "Comprehensive sensor logging for wind turbine power curve verification.",
-      "100% compliance with U.S. Department of Energy safety rules."
+      "The turbine stops if the load is disconnected, and restarts by itself once it's back.",
+      "The emergency stop is wired normally closed, so a cut wire stops the turbine too.",
+      "The generator has a built-in sensor for rotor speed, and the controller uses it to track how fast the turbine is spinning."
     ],
     results: [
-      "Delivered fully functional 24V power board within deadline constraints.",
-      "Passed all DOE electrical safety checks on first inspection.",
-      "Maintained stable telemetry during high-vibration bench testing."
+      "UMass has its own wind tunnel, so the team could test each prototype and change the design before the competition.",
+      "The first prototype needed more wind to start than the team wanted. Most of the scoring happens between 5 and 10 m/s.",
+      "The second prototype was redesigned to start more easily and to match the rotor, generator, and load better."
     ],
     links: {}
   },

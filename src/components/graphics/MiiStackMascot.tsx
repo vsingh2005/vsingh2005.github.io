@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { Terminal, Cloud, Cpu, Sparkles } from "lucide-react";
+import { Cloud, Cpu } from "lucide-react";
 
 export function MiiStackMascot({ className = "" }: { className?: string }) {
   const [clicked, setClicked] = useState(false);
@@ -17,9 +17,8 @@ export function MiiStackMascot({ className = "" }: { className?: string }) {
     >
       {/* Speech Pill on Top */}
       <div className="mb-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-cream dark:bg-surface-dark border border-brand-amber/40 dark:border-brand-amber/30 text-[11px] font-mono font-bold text-brand-navy dark:text-brand-amber shadow-sm">
-          <Sparkles className="w-3 h-3 text-brand-ember" />
-          <span>{clicked ? "Full-Stack and Silicon Systems Ready" : "Welcome to my technical stack"}</span>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-brand-cream dark:bg-surface-dark border border-brand-amber/40 dark:border-brand-amber/30 text-[11px] font-mono font-bold text-brand-navy dark:text-brand-amber shadow-sm">
+                    <span>{clicked ? "Full-Stack and Silicon Systems Ready" : "Welcome to my technical stack"}</span>
         </div>
       </div>
 

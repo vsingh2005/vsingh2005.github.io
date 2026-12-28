@@ -13,6 +13,7 @@ const config: Config = {
         // Silicon & Ember Palette Tokens
         brand: {
           ember: "#FF5722",      // Primary Electric Ember (Hardware warmth, matches Mii jacket)
+          emberDeep: "#C2410C",  // Ember for text on light backgrounds (5:1)
           amber: "#FFB020",      // Secondary Amber Gold (Logic & energy)
           cobalt: "#2563EB",     // Cool Steel Cobalt (Systems & cloud)
           charcoal: "#18181B",   // Deep Obsidian Charcoal (Ink, borders & shadows)

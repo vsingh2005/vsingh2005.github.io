@@ -32,8 +32,8 @@ export const viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://vsingh2005.github.io"),
-  title: "Vansh | Computer Engineer & Cloud Architect",
-  description: "Portfolio of Vansh (ringularity0) — UMass Amherst Computer Engineering & Business Analytics. Cloud automation with Terraform/AWS, quantum machine learning, and high-impact systems.",
+  title: "Vansh | Computer Engineer",
+  description: "Vansh (ringularity0) is a computer engineer at UMass Amherst working on cloud automation, robotics, and power electronics.",
   keywords: [
     "Vansh",
     "ringularity0",
@@ -57,14 +57,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://vsingh2005.github.io",
-    title: "Vansh | Computer Engineer & Cloud Architect",
+    title: "Vansh | Computer Engineer",
     description: PERSONAL_INFO.tagline,
     siteName: "Vansh Portfolio",
     images: [{ url: "/mii.png" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Vansh | Computer Engineer & Cloud Architect",
+    title: "Vansh | Computer Engineer",
     description: PERSONAL_INFO.tagline,
     images: ["/mii.png"],
   },
@@ -81,14 +81,14 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`dark scroll-smooth ${plusJakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="antialiased selection:bg-brand-blue selection:text-white relative font-sans transition-colors duration-200">
+      <body className="antialiased selection:bg-brand-ember selection:text-brand-charcoal relative font-sans transition-colors duration-200">
         <ThemeProvider>
           <div className="min-h-screen flex flex-col">
             {/* Top Navigation */}
             <Navbar />
 
             {/* Main Content */}
-            <main className="relative z-10 pt-20 flex-1">
+            <main className="relative z-10 flex-1">
               {children}
             </main>
 
