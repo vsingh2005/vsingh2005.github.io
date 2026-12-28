@@ -5,7 +5,7 @@ import { DRONE_PARTS } from "@/data/droneParts";
 
 const DRONE: ExplodedDrawing = {
   parts: DRONE_PARTS,
-  sheet: "/images/projects/drone-parts.webp",
+  sheet: "/images/projects/drone-parts.webp?v=2",
   maxZoom: 1.5,
   frame: { left: -430, top: -660, width: 860, height: 905 },
   start: {
