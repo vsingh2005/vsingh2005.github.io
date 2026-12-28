@@ -5,8 +5,8 @@ import { ROVER_ASSEMBLED, ROVER_PARTS } from "@/data/roverParts";
 
 const ROVER: ExplodedDrawing = {
   parts: ROVER_PARTS,
-  sheet: "/images/projects/rover-parts.webp",
-  whole: { src: "/images/projects/rover-assembled.webp", ...ROVER_ASSEMBLED },
+  sheet: "/images/projects/rover-parts.webp?v=2",
+  whole: { src: "/images/projects/rover-assembled.webp?v=2", ...ROVER_ASSEMBLED },
   anchor: "base",
   maxZoom: 1.9,
   frame: { left: -70, top: -10, width: 970, height: 930 },
