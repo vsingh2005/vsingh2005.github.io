@@ -79,7 +79,7 @@ body {
     text-wrap: balance;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-base font-bold text-brand-charcoal bg-brand-ember hover:bg-brand-amber transition-colors;
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-base font-bold text-brand-charcoal bg-brand-ember hover:bg-brand-amber transition-colors;
   }
   .text-link {
     @apply py-2 text-base font-semibold text-brand-navy dark:text-white underline underline-offset-4 decoration-brand-ember decoration-2 hover:decoration-4;
@@ -107,8 +107,31 @@ body {
 
 /* Rover that comes apart as you scroll: a tall track with a pinned, full-height view */
 .exploded-track {
-  height: 280vh;
+  height: 200vh;
 }
+
+/* Runs the full width of the window, with a faint glow behind the drawing. */
+.exploded-band {
+  margin-inline: calc(50% - 50vw + clamp(0.5rem, 1.2vw, 1.25rem));
+  margin-top: clamp(0.5rem, 1.2vw, 1.25rem);
+  border-radius: clamp(1.5rem, 3vw, 2.75rem);
+  background: #dbe4f6;
+}
+
+.dark .exploded-band {
+  background: #34497c;
+}
+
+.exploded-band ~ .exploded-band {
+  background: #f2dfcf;
+}
+
+.dark .exploded-band ~ .exploded-band {
+  background: #40281a;
+}
+
+
+
 
 .exploded-pinned {
   position: sticky;
@@ -118,7 +141,7 @@ body {
 
 /* As wide as fits under the text (beside it on large screens). --shape is the drawing's width over its height. */
 .exploded-stage {
-  width: min(100%, calc((100svh - 23rem) * var(--shape)));
+  width: min(100%, calc((100svh - 25rem) * var(--shape)));
 }
 
 @media (min-width: 640px) {
@@ -145,6 +168,77 @@ body {
   }
   .exploded-stage {
     width: min(100%, 36rem);
+  }
+}
+
+/* Soft fade as blocks scroll in. Browsers without scroll timelines just show them. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* Photos and clips, in line with the wide drawings. */
+.wide-media {
+  margin-inline: calc(50% - 50vw + clamp(0.5rem, 1.2vw, 1.25rem));
+  margin-top: clamp(0.5rem, 1.2vw, 1.25rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* A page travels along the docs pipeline with the scroll. Without scroll timelines it waits at the end. */
+.doc-page {
+  position: absolute;
+  z-index: 1;
+  left: -4px;
+  top: calc(100% - 4.25rem);
+  line-height: 0;
+}
+
+@media (min-width: 640px) {
+  .doc-page {
+    left: calc(75% + 14px);
+    top: -7px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .doc-route {
+      view-timeline: --doc-route block;
+    }
+    .doc-page {
+      animation: doc-down linear both;
+      animation-timeline: --doc-route;
+      animation-range: cover 25% cover 65%;
+    }
+    @media (min-width: 640px) {
+      .doc-page {
+        animation-name: doc-across;
+      }
+    }
+  }
+}
+
+@keyframes doc-down {
+  from {
+    top: -2px;
+  }
+}
+
+@keyframes doc-across {
+  from {
+    left: -4px;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
@@ -203,3 +297,449 @@ body {
     border: 1px solid #cbd5e1 !important;
   }
 }
+
+/* The view from the drone, in a soft frame behind the character. */
+/* A black tube TV on a wooden stand, with the character beside it. Sizes follow the width of the column (cqw). */
+.hero-tv {
+  container-type: inline-size;
+  width: 100%;
+  max-width: min(50rem, max(22rem, (100svh - 9rem) * 1.22));
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .hero-reach {
+    margin-right: calc(-1 * clamp(0px, 50vw - 38rem, 8rem));
+  }
+}
+
+.hero-tv-scene {
+  position: relative;
+  padding-bottom: 1.5cqw;
+}
+
+.tv-set {
+  width: 81cqw;
+}
+
+.tv-case {
+  padding: 4cqw 4.6cqw 5cqw;
+  border-radius: 50% 50% 2.4cqw 2.4cqw / 3cqw 3cqw 2.4cqw 2.4cqw;
+  background: linear-gradient(#2c2f36, #17191e 18%, #101216);
+  box-shadow: inset 0 0.3cqw 0.3cqw rgb(255 255 255 / 0.22), 0 2cqw 5cqw rgb(15 23 42 / 0.28);
+}
+
+.dark .tv-case {
+  background: linear-gradient(#41464f, #24272e 18%, #191c21);
+  box-shadow: inset 0 0.3cqw 0.3cqw rgb(255 255 255 / 0.3), 0 0 12cqw rgb(150 190 230 / 0.2);
+}
+
+.tv-chin {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.4cqw;
+  width: 73cqw;
+  height: 6cqw;
+  margin-inline: auto;
+  padding-inline: 3cqw;
+  border-radius: 0 0 1.6cqw 1.6cqw;
+  background: linear-gradient(#0d0f12, #1b1e23);
+}
+
+.dark .tv-chin {
+  background: linear-gradient(#14161a, #262a31);
+}
+
+.tv-chin span {
+  margin-right: auto;
+  width: 34cqw;
+  height: 2.4cqw;
+  border-radius: 0.5cqw;
+  background: repeating-linear-gradient(90deg, #2f333b 0 0.5cqw, transparent 0.5cqw 1cqw);
+}
+
+.tv-chin i {
+  width: 1.5cqw;
+  height: 1.5cqw;
+  border-radius: 50%;
+  background: #3b4048;
+}
+
+.tv-chin i:last-child {
+  background: #ff5a1f;
+  box-shadow: 0 0 1.4cqw #ff5a1f;
+}
+
+.tv-stand {
+  width: 92cqw;
+  height: 4.4cqw;
+  margin-left: -4cqw;
+  border-radius: 1.2cqw;
+  background: linear-gradient(#c48a4f, #a36d37 45%, #7d5026);
+  box-shadow: 0 1.6cqw 3cqw rgb(0 0 0 / 0.28);
+}
+
+@media (max-width: 1023px) {
+  .tv-stand {
+    width: 88cqw;
+    margin-left: 0;
+  }
+}
+
+/* The screen. --small, --big, --x and --y are set to match the channel that is opening. */
+.tv-screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 4 / 3;
+  border-radius: 2.4cqw;
+  background: #e9e8e4;
+}
+
+.tv-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.16), transparent 30%), repeating-linear-gradient(0deg, rgb(20 24 30 / 0.05) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 3cqw rgb(0 0 0 / 0.35);
+}
+
+.tv-menu,
+.tv-channel {
+  position: absolute;
+  inset: 0;
+}
+
+.tv-menu {
+  background: linear-gradient(#f7f6f3, #e4e2dc);
+}
+
+.is-on .tv-menu,
+.is-start .tv-menu {
+  visibility: hidden;
+}
+
+.tv-tiles {
+  position: absolute;
+  inset: 3cqw 3cqw 15.5cqw;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 1.5cqw;
+}
+
+.tv-tile,
+.tv-empty {
+  overflow: hidden;
+  border-radius: 1.8cqw;
+  border: 0.45cqw solid #b4b1a8;
+}
+
+.tv-empty {
+  background: repeating-linear-gradient(115deg, rgb(120 116 105 / 0.1) 0 0.4cqw, transparent 0.4cqw 1cqw), #d8d6cf;
+}
+
+.tv-tile {
+  position: relative;
+  background: #ffffff;
+  transition: transform 0.16s ease-out, border-color 0.16s, box-shadow 0.16s;
+}
+
+.tv-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tv-tile:hover,
+.tv-tile:focus-visible {
+  z-index: 1;
+  transform: scale(1.06);
+  border-color: #ff5a1f;
+  box-shadow: 0 0 2.2cqw rgb(255 90 31 / 0.5);
+  outline: none;
+}
+
+.tv-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 13.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2.6cqw;
+  border-top: 0.45cqw solid #ff5a1f;
+  background: linear-gradient(#d4d2cb, #c3c0b7);
+  color: #4b4a45;
+}
+
+.tv-round {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 10cqw;
+  height: 10cqw;
+  border-radius: 50%;
+  border: 0.45cqw solid #9d9a90;
+  background: linear-gradient(#ffffff, #dddbd4);
+  transition: transform 0.16s ease-out, border-color 0.16s;
+}
+
+.tv-round:hover,
+.tv-round:focus-visible {
+  transform: scale(1.08);
+  border-color: #ff5a1f;
+  outline: none;
+}
+
+.tv-round svg {
+  width: 52%;
+  height: 52%;
+}
+
+.tv-round img {
+  width: 100%;
+  height: 100%;
+}
+
+.tv-clock {
+  text-align: center;
+  line-height: 1;
+}
+
+.tv-clock strong {
+  display: block;
+  font-family: var(--font-mono), monospace;
+  font-size: 6.4cqw;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.tv-clock small {
+  margin-left: 1cqw;
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+.tv-clock span {
+  display: block;
+  margin-top: 1cqw;
+  font-size: max(0.75rem, 2.9cqw);
+  font-weight: 600;
+}
+
+.tv-clock .tv-name {
+  font-family: inherit;
+  font-size: max(0.9rem, 4cqw);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tv-channel {
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#f2f0eb, #dcdad3);
+}
+
+.tv-clip {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #0b0d12;
+  border-bottom: 0.45cqw solid #ff5a1f;
+}
+
+.tv-clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tv-actions {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2cqw;
+  padding-inline: 3cqw;
+}
+
+.tv-pill {
+  padding: 0 1cqw;
+  height: 9cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 0.45cqw solid #b4b1a8;
+  background: linear-gradient(#ffffff, #e6e4de);
+  color: #2b2d33;
+  font-size: max(0.8rem, 3.3cqw);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tv-go {
+  border-color: #ff5a1f;
+  transition: transform 0.16s ease-out, background 0.16s;
+}
+
+.tv-go:hover,
+.tv-go:focus-visible {
+  transform: scale(1.05);
+  background: #ff5a1f;
+  outline: none;
+}
+
+.tv-arrow {
+  position: absolute;
+  top: 50%;
+  width: max(2rem, 7cqw);
+  height: max(2rem, 7cqw);
+  margin-top: calc(max(2rem, 7cqw) / -2);
+  color: #ffffff;
+  font-size: max(1rem, 4cqw);
+  line-height: 1;
+  text-shadow: 0 0 1cqw #000000;
+}
+
+.tv-arrow:hover {
+  color: #ff5a1f;
+}
+
+.tv-back {
+  position: absolute;
+  top: 2.4cqw;
+  left: 2.4cqw;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: #2b2d33;
+  font-size: max(0.75rem, 2.6cqw);
+  font-weight: 700;
+}
+
+.tv-back:hover {
+  box-shadow: 0 0 0 0.5cqw #ff5a1f;
+}
+
+/* Opening a channel flies into its tile. Closing flies back out. */
+.is-in .tv-channel {
+  animation: tv-channel 0.42s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+.is-in .tv-menu {
+  animation: tv-menu 0.42s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+.is-out .tv-channel {
+  animation: tv-channel 0.42s cubic-bezier(0.3, 0.1, 0.2, 1) reverse both;
+}
+
+.is-out .tv-menu {
+  animation: tv-menu 0.42s cubic-bezier(0.3, 0.1, 0.2, 1) reverse both;
+}
+
+@keyframes tv-channel {
+  from {
+    transform: translate(var(--x), var(--y)) scale(var(--small));
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes tv-menu {
+  to {
+    transform: translate(var(--menu-x), var(--menu-y)) scale(var(--big));
+  }
+}
+
+/* Start: the clip comes towards you, and the screen goes white. */
+.is-start .tv-channel {
+  animation: tv-start 0.38s ease-in both;
+}
+
+@keyframes tv-start {
+  to {
+    transform: scale(1.5);
+    filter: brightness(3);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-screen .tv-menu,
+  .tv-screen .tv-channel {
+    animation: none;
+  }
+}
+
+.hero-me {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.hero-me::after {
+  content: "";
+  position: absolute;
+  right: 4cqw;
+  bottom: 0.2cqw;
+  z-index: -1;
+  width: 20cqw;
+  height: 2.6cqw;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  filter: blur(0.8cqw);
+}
+
+/* The picture has wide empty sides. This box trims them. */
+.hero-me img {
+  width: 25.4cqw;
+  height: 56.5cqw;
+  object-fit: cover;
+  object-position: 47.5% 50%;
+  margin-top: -2cqw;
+}
+
+/* On phones the note about a part covers the text above the drawing, so the part stays in view. */
+.exploded-note > div > div {
+  background: #ffffff;
+  min-height: 11rem;
+}
+
+.dark .exploded-note > div > div {
+  background: #1d212b;
+}
+
+/* Short laptop screens need the room for the note. */
+@media (min-width: 1024px) and (max-height: 50rem) {
+  .exploded-extra {
+    display: none !important;
+  }
+}
+
+/* Card text lines up with the rest of the page. The drawing may use the empty room outside that column. */
+@media (min-width: 1024px) {
+  .exploded-reach-right {
+    margin-right: calc(-1 * clamp(0px, 50vw - 38rem, 9rem));
+  }
+
+  .exploded-reach-left {
+    margin-left: calc(-1 * clamp(0px, 50vw - 38rem, 9rem));
+  }
+}
+

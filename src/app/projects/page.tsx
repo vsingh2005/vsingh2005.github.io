@@ -5,7 +5,7 @@ import { ProjectCard } from "@/components/ui/ProjectCard";
 
 export const metadata: Metadata = {
   title: "Projects | Vansh",
-  description: "Case studies in robotics, power electronics, cloud automation, and machine learning.",
+  description: "Robots, power electronics, cloud automation, and machine learning projects by Vansh.",
 };
 
 export default function ProjectsPage() {

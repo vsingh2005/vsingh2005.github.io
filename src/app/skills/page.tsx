@@ -52,14 +52,14 @@ export default function SkillsPage() {
       <div className="space-y-4 max-w-3xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/20 text-xs font-mono text-accent-cyan">
           <Wrench className="w-3.5 h-3.5" />
-          <span>Technical Competency</span>
+          <span>Skills</span>
         </div>
         <h1 className="text-4xl sm:text-6xl font-display font-black text-white tracking-tight">
-          Tools, Frameworks &{" "}
-          <span className="text-gradient-cyan">Core Systems</span>
+          What I{" "}
+          <span className="text-gradient-cyan">work with</span>
         </h1>
         <p className="text-text-secondary text-base sm:text-lg leading-relaxed">
-          Categorized technical stack spanning bare-metal firmware and circuit modeling to cloud orchestration and quantum machine learning.
+          The languages, boards, and tools I use, from circuits to the cloud.
         </p>
       </div>
 

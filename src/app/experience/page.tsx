@@ -28,14 +28,14 @@ export default function ExperiencePage() {
       <div className="space-y-4 max-w-3xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/20 text-xs font-mono text-accent-cyan">
           <Briefcase className="w-3.5 h-3.5" />
-          <span>Professional Experience</span>
+          <span>Experience</span>
         </div>
         <h1 className="text-4xl sm:text-6xl font-display font-black text-white tracking-tight">
-          Engineering & Leadership{" "}
-          <span className="text-gradient-purple">Timeline</span>
+          Where I&apos;ve{" "}
+          <span className="text-gradient-purple">worked</span>
         </h1>
         <p className="text-text-secondary text-base sm:text-lg leading-relaxed">
-          Track record in multi-tenant cloud infrastructure automation, emergency cybersecurity incident response, and embedded systems mentorship.
+          Cloud work at UMass IT, teaching at Stem Studio, and mentoring at CodeDay.
         </p>
       </div>
 

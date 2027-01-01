@@ -26,11 +26,11 @@ export default function AboutPage() {
           <span>About Vansh</span>
         </div>
         <h1 className="text-4xl sm:text-6xl font-display font-black text-white tracking-tight">
-          Computer Engineering &{" "}
-          <span className="text-gradient-purple">Applied Systems</span>
+          A bit{" "}
+          <span className="text-gradient-purple">about me</span>
         </h1>
         <p className="text-text-secondary text-base sm:text-lg leading-relaxed">
-          I hold a B.S. in Computer Engineering and am currently pursuing my Master of Science in Business Analytics (MSBA) at the University of Massachusetts Amherst. I work across cloud infrastructure, embedded mechatronics, and applied data systems.
+          I studied computer engineering at UMass Amherst, and I&apos;m there until May 2027 for a master&apos;s in business analytics. I like working on both hardware and software.
         </p>
       </div>
 
@@ -40,17 +40,17 @@ export default function AboutPage() {
         <div className="lg:col-span-7 space-y-8">
           <div className="p-8 rounded-3xl glass-panel border border-white/[0.08] space-y-5">
             <h2 className="text-2xl font-display font-bold text-white">
-              Background & Interests
+              How I got here
             </h2>
             <div className="space-y-4 text-text-secondary text-sm sm:text-base leading-relaxed">
               <p>
-                My foundation started in embedded systems and low-level computing. Working with microcontrollers, FPGA logic (SystemVerilog), and circuit simulation gave me a practical understanding of how hardware executes code, from clock cycles to hardware interrupts.
+                I started close to the hardware, with microcontrollers, SystemVerilog, and circuit simulation. It taught me what a computer is really doing when it runs your code.
               </p>
               <p>
-                At <strong className="text-white">UMass Amherst IT</strong>, I applied this systems approach to cloud infrastructure. Using Terraform and Docker, I automated infrastructure deployments across AWS, cutting provisioning time by 40% while building self-healing monitoring scripts in Python and Bash.
+                At <strong className="text-white">UMass Amherst IT</strong>, I work on cloud automation. I built a pipeline that publishes team docs from Bitbucket to Confluence, and it saves about 3 hours of copying each week.
               </p>
               <p>
-                In academic research, I explored <strong className="text-white">hybrid quantum-classical neural networks</strong>. Pairing convolutional feature extractors with parameterized variational quantum circuits on AWS Braket using PennyLane, I evaluated parameter efficiency on high-dimensional quantum states.
+                I&apos;m also part of a team of four that builds a <strong className="text-white">hybrid quantum neural network</strong>. We started it at a hackathon and kept going.
               </p>
             </div>
           </div>
@@ -58,46 +58,46 @@ export default function AboutPage() {
           {/* Core Principles */}
           <div className="p-8 rounded-3xl glass-panel border border-white/[0.08] space-y-6">
             <h3 className="text-xl font-display font-bold text-white">
-              Engineering Focus
+              What I care about
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.04] space-y-1.5">
                 <div className="flex items-center gap-2 text-accent-cyan font-semibold text-sm">
                   <Zap className="w-4 h-4" />
-                  <span>Low-Level Understanding</span>
+                  <span>Knowing the hardware</span>
                 </div>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Working from hardware registers, circuits, and timing signals up to cloud scale.
+                  It&apos;s easier to fix something when you know what&apos;s under it.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.04] space-y-1.5">
                 <div className="flex items-center gap-2 text-accent-violet font-semibold text-sm">
                   <Compass className="w-4 h-4" />
-                  <span>Hardware & Software Integration</span>
+                  <span>Hardware and software together</span>
                 </div>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Bridging electrical schematics and firmware with scalable backend code.
+                  My favorite projects have both a circuit and some code.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.04] space-y-1.5">
                 <div className="flex items-center gap-2 text-accent-blue font-semibold text-sm">
                   <Cloud className="w-4 h-4" />
-                  <span>Reliable Automation</span>
+                  <span>Automating the boring parts</span>
                 </div>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Treating infrastructure as code, avoiding manual drifts, and writing automated health checks.
+                  If I have to do it twice, I&apos;d rather write a script.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.04] space-y-1.5">
                 <div className="flex items-center gap-2 text-accent-magenta font-semibold text-sm">
                   <BookOpen className="w-4 h-4" />
-                  <span>Practical Teaching</span>
+                  <span>Teaching</span>
                 </div>
                 <p className="text-xs text-text-muted leading-relaxed">
-                  Teaching 150+ students through hands-on microcontroller and circuitry labs.
+                  I&apos;ve taught 50+ students about circuits, sensors, and Python.
                 </p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default function AboutPage() {
               </div>
               <div>
                 <h3 className="font-display font-bold text-lg text-white">{PERSONAL_INFO.name}</h3>
-                <p className="text-xs font-mono text-accent-cyan">Computer Engineer & Analyst</p>
+                <p className="text-xs font-mono text-accent-cyan">Computer engineer</p>
                 <div className="flex items-center gap-1.5 text-xs text-text-muted mt-1">
                   <MapPin className="w-3 h-3 text-text-muted" />
                   <span>Chicago, IL / Amherst, MA</span>
@@ -131,12 +131,12 @@ export default function AboutPage() {
               </div>
               <div className="flex justify-between py-1 border-b border-white/[0.04]">
                 <span className="text-text-muted">Primary Focus:</span>
-                <span className="text-white">Cloud IaC & Quantum ML</span>
+                <span className="text-white">Cloud and hardware</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-text-muted">Email:</span>
-                <a href={`mailto:${PERSONAL_INFO.email}`} className="text-accent-cyan hover:underline">
-                  {PERSONAL_INFO.email}
+                <a href="/#contact" className="text-accent-cyan hover:underline">
+                  Send me a message
                 </a>
               </div>
             </div>

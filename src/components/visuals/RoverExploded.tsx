@@ -5,7 +5,7 @@ import { ROVER_PARTS } from "@/data/roverParts";
 
 const ROVER: ExplodedDrawing = {
   parts: ROVER_PARTS,
-  sheet: "/images/projects/rover-parts.webp?v=3",
+  sheet: "/images/projects/rover-parts.webp?v=4",
   anchor: "base",
   maxZoom: 1.9,
   frame: { left: -70, top: -10, width: 970, height: 930 },
@@ -32,10 +32,10 @@ const ROVER: ExplodedDrawing = {
 export function RoverExploded() {
   return (
     <ExplodedView drawing={ROVER} flip>
-      <h3 className="text-2xl sm:text-4xl font-display font-bold tracking-tight leading-tight text-brand-navy dark:text-white">
+      <h3 className="text-4xl sm:text-5xl xl:text-7xl font-display font-bold tracking-tight leading-none text-brand-navy dark:text-white">
         Excavation rover
       </h3>
-      <p className="mt-3 sm:mt-5 text-base sm:text-lg font-semibold text-brand-navy dark:text-white">
+      <p className="mt-3 sm:mt-5 text-lg sm:text-xl xl:text-2xl font-semibold text-brand-navy dark:text-white">
         I led the three-person controls subteam.
       </p>
       <p className="mt-3 sm:mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">

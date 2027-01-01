@@ -49,7 +49,7 @@ export function CaseStudyView({
   ].filter((f): f is [string, string] => Boolean(f[1]));
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-24">
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <Link href="/projects/" className="text-link inline-flex items-center gap-2">
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         All projects
@@ -97,7 +97,7 @@ export function CaseStudyView({
         </div>
       )}
 
-      <div className="mt-20 space-y-20">
+      <div className="mt-12 space-y-12">
         {project.slug === "asme-mechatronics" && (
           <section>
             <h2 className={heading}>Will the chassis hold?</h2>
@@ -142,7 +142,7 @@ export function CaseStudyView({
         )}
 
         <section>
-          <h2 className={heading}>Details worth knowing</h2>
+          <h2 className={heading}>A few details</h2>
           <BulletList items={project.keyFeatures} />
         </section>
 
@@ -165,7 +165,7 @@ export function CaseStudyView({
         </section>
       </div>
 
-      <nav aria-label="More projects" className={`mt-24 pt-10 border-t grid sm:grid-cols-2 gap-8 ${rule}`}>
+      <nav aria-label="More projects" className={`mt-16 pt-8 border-t grid sm:grid-cols-2 gap-8 ${rule}`}>
         {prevProject ? (
           <Link href={`/projects/${prevProject.slug}/`} className="group">
             <span className="block text-base text-brand-slate dark:text-gray-400">Previous</span>

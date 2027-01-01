@@ -33,7 +33,7 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://vsingh2005.github.io"),
   title: "Vansh | Computer Engineer",
-  description: "Vansh (ringularity0) is a computer engineer at UMass Amherst working on cloud automation, robotics, and power electronics.",
+  description: "Vansh (ringularity0) is a computer engineer at UMass Amherst who works on cloud automation, robots, and power electronics.",
   keywords: [
     "Vansh",
     "ringularity0",
@@ -49,9 +49,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Vansh", url: PERSONAL_INFO.github }],
   creator: "Vansh",
   icons: {
-    icon: "/mii.png",
-    shortcut: "/mii.png",
-    apple: "/mii.png",
+    icon: "/mii-96.png",
+    shortcut: "/mii-96.png",
+    apple: "/apple-icon.png",
   },
   openGraph: {
     type: "website",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export interface ExplodedPart {
   id: string;
@@ -26,7 +26,49 @@ export interface ExplodedLabel {
   small?: boolean; // also shown on phones
 }
 
+/** What a part does. It shows when someone points at the part, taps it, or picks its label. */
+export interface ExplodedNote {
+  title: string; // the same text as the label, if the part has one
+  ids: string[];
+  text: string;
+  role?: string; // what Vansh did on it
+}
+
+/** A turning rotor, pre-drawn at many angles. Angles run from straight up, towards the viewer. */
+export interface ExplodedRotor {
+  sheet: string;
+  density: number;
+  // Where the shaft sits when assembled, and how one unit up or sideways in the rotor's plane looks on the page.
+  hub: [number, number];
+  up: [number, number];
+  side: [number, number];
+  // How far the blades and the nose cone move out along the shaft, and the blades away from it.
+  bladeMove: [number, number];
+  noseMove: [number, number];
+  spread: number;
+  reach: number;
+  // Each picture: place in the sheet in pixels, then size and offset from the shaft in drawing units.
+  blades: number[][];
+  nose: number[][];
+}
+
+/** Flat parts that spin about an upright axis, pre-drawn at many angles. The pictures cover a third of a turn. */
+export interface ExplodedSpinners {
+  sheet: string;
+  density: number;
+  // The axis, from the part's top left corner, and how flat a circle on the ground looks.
+  hub: [number, number];
+  tilt: number;
+  // Which parts spin, and which way.
+  turns: Record<string, number>;
+  // Each picture: place in the sheet in pixels, then size and offset from the axis in drawing units.
+  pictures: number[][];
+}
+
 export interface ExplodedDrawing {
+  notes?: ExplodedNote[];
+  spinners?: ExplodedSpinners;
+  rotor?: ExplodedRotor;
   parts: ExplodedPart[];
   sheet: string;
   // Edges of the finished drawing, with room for the labels.
@@ -47,61 +89,266 @@ const SHIFT = { left: "0", right: "-100%", center: "-50%" };
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 
-function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, sheet: HTMLImageElement, e: number) {
-  const { frame } = d;
-  const scale = ctx.canvas.width / frame.width;
+const STEPS = 120;
+const SPREAD = 16; // how many steps the camera path is averaged over
+const FOLLOW = 90; // milliseconds the drawing takes to close most of the gap to the scroll position
+
+const TURNS = 600; // degrees the rotor turns on its way in; a multiple of 120, so it stops with one blade up
+
+const SPINS = 1440; // the same for propellers, which are quicker
+
+interface Camera { x: number; y: number; zoom: number }
+
+/** Every part's place at one moment of the move. */
+function place(d: ExplodedDrawing, e: number) {
   const g = ease(e);
   const base = d.parts.find((p) => p.id === d.anchor) ?? { dx: 0, dy: 0 };
-
-  // Place every part, then frame them all, so nothing leaves the stage on the way out.
-  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-  let endLeft = Infinity, endTop = Infinity, endRight = -Infinity, endBottom = -Infinity;
-  const placed = d.parts.map((p) => {
+  return d.parts.map((p) => {
     const t = ease((e - (d.start[p.id] ?? 0)) / TRAVEL);
-    const x = p.x + base.dx * (1 - g) + (p.dx - base.dx) * (1 - t);
-    const y = p.y + base.dy * (1 - g) + (p.dy - base.dy) * (1 - t);
-    left = Math.min(left, x);
-    top = Math.min(top, y);
-    right = Math.max(right, x + p.w);
-    bottom = Math.max(bottom, y + p.h);
-    endLeft = Math.min(endLeft, p.x);
-    endTop = Math.min(endTop, p.y);
-    endRight = Math.max(endRight, p.x + p.w);
-    endBottom = Math.max(endBottom, p.y + p.h);
-    return { p, x, y };
+    return {
+      p,
+      x: p.x + base.dx * (1 - g) + (p.dx - base.dx) * (1 - t),
+      y: p.y + base.dy * (1 - g) + (p.dy - base.dy) * (1 - t),
+    };
   });
-  // Ease in the drawing's own margins, so the last frame matches the label positions exactly.
-  left -= (endLeft - frame.left) * g;
-  top -= (endTop - frame.top) * g;
-  right += (frame.left + frame.width - endRight) * g;
-  bottom += (frame.top + frame.height - endBottom) * g;
-  const zoom = scale * Math.min(d.maxZoom, frame.width / (right - left), frame.height / (bottom - top));
+}
+
+/** Where the rotor's two halves are at one moment of the move. */
+function placeRotor(r: ExplodedRotor, e: number) {
+  const out = ease((e - 0.08) / TRAVEL);
+  const nose = ease(e / TRAVEL);
+  return {
+    blades: [r.hub[0] + r.bladeMove[0] * out, r.hub[1] + r.bladeMove[1] * out],
+    nose: [r.hub[0] + r.noseMove[0] * nose, r.hub[1] + r.noseMove[1] * nose],
+    spread: r.spread * out,
+  };
+}
+
+/** The room the rotor needs at any angle, so the blades never touch the edge while they turn. */
+function rotorBox(r: ExplodedRotor, e: number) {
+  const at = placeRotor(r, e);
+  const size = r.reach + at.spread;
+  const w = size * Math.hypot(r.up[0], r.side[0]);
+  const h = size * Math.hypot(r.up[1], r.side[1]);
+  return { left: at.blades[0] - w, right: at.blades[0] + w, top: at.blades[1] - h, bottom: at.blades[1] + h };
+}
+
+function drawRotor(ctx: CanvasRenderingContext2D, r: ExplodedRotor, sheet: HTMLImageElement, e: number, angle: number) {
+  const at = placeRotor(r, e);
+  const m = ctx.getTransform();
+  const picture = ([sx, sy, w, h, x, y]: number[]) =>
+    ctx.drawImage(sheet, sx, sy, w * r.density, h * r.density, x, y, w, h);
+
+  const det = r.up[0] * r.side[1] - r.side[0] * r.up[1];
+  const blade = (turn: number) => {
+    const step = 360 / r.blades.length;
+    const deg = ((turn % 360) + 360) % 360;
+    const index = Math.round(deg / step);
+    const rad = (deg * Math.PI) / 180;
+    const c = Math.cos(rad);
+    const s = Math.sin(rad);
+    // The pictures are a few degrees apart. Turn the nearest one the rest of the way within the rotor's plane.
+    const rest = ((deg - index * step) * Math.PI) / 180;
+    const rc = Math.cos(rest);
+    const rs = Math.sin(rest);
+    const u = [r.up[0] * rc + r.side[0] * rs, r.up[1] * rc + r.side[1] * rs];
+    const v = [r.side[0] * rc - r.up[0] * rs, r.side[1] * rc - r.up[1] * rs];
+    ctx.setTransform(m);
+    ctx.translate(
+      at.blades[0] + at.spread * (r.up[0] * c + r.side[0] * s),
+      at.blades[1] + at.spread * (r.up[1] * c + r.side[1] * s),
+    );
+    ctx.transform(
+      (u[0] * r.side[1] - v[0] * r.up[1]) / det,
+      (u[1] * r.side[1] - v[1] * r.up[1]) / det,
+      (v[0] * r.up[0] - u[0] * r.side[0]) / det,
+      (v[1] * r.up[0] - u[1] * r.side[0]) / det,
+      0, 0,
+    );
+    picture(r.blades[index % r.blades.length]);
+  };
+
+  // Blades that point away from the viewer go behind the nose cone.
+  const turns = [0, 120, 240]
+    .map((t) => angle + t)
+    .map((t) => ({ t, depth: 0.76 * Math.cos((t * Math.PI) / 180) + Math.sin((t * Math.PI) / 180) }))
+    .sort((a, b) => a.depth - b.depth);
+  turns.filter((t) => t.depth < 0).forEach((t) => blade(t.t));
+  ctx.setTransform(m);
+  ctx.translate(at.nose[0], at.nose[1]);
+  const third = ((angle % 120) + 120) % 120;
+  picture(r.nose[Math.round((third / 120) * r.nose.length) % r.nose.length]);
+  turns.filter((t) => t.depth >= 0).forEach((t) => blade(t.t));
+  ctx.setTransform(m);
+}
+
+function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: HTMLImageElement, x: number, y: number, angle: number) {
+  const step = 120 / s.pictures.length;
+  const deg = ((angle % 120) + 120) % 120;
+  const index = Math.round(deg / step);
+  const rest = ((deg - index * step) * Math.PI) / 180;
+  const c = Math.cos(rest);
+  const n = Math.sin(rest);
+  const [sx, sy, w, h, ox, oy] = s.pictures[index % s.pictures.length];
+  ctx.save();
+  ctx.translate(x + s.hub[0], y + s.hub[1]);
+  // Turn the nearest picture the rest of the way, flat on the ground.
+  ctx.transform(c, -n * s.tilt, n / s.tilt, c, 0, 0);
+  ctx.drawImage(sheet, sx, sy, w * s.density, h * s.density, ox, oy, w, h);
+  ctx.restore();
+}
+
+/**
+ * Plan the camera once for the whole move. Following the parts frame by frame makes it jerk each time a different
+ * part becomes the outermost one, so the path is averaged. It narrows to nothing at both ends, which keeps the
+ * last frame exactly where the labels expect it.
+ */
+function planCamera(d: ExplodedDrawing): Camera[] {
+  const { frame } = d;
+  const around = <T,>(list: T[], i: number) => {
+    const r = Math.min(SPREAD, i, STEPS - i);
+    return list.slice(i - r, i + r + 1);
+  };
+  // Averaged twice, so the speed changes gently too.
+  const smooth = (list: number[]) => {
+    const once = list.map((_, i) => { const w = around(list, i); return w.reduce((a, b) => a + b, 0) / w.length; });
+    return once.map((_, i) => { const w = around(once, i); return w.reduce((a, b) => a + b, 0) / w.length; });
+  };
+
+  const end = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+  for (const p of d.parts) {
+    end.left = Math.min(end.left, p.x);
+    end.top = Math.min(end.top, p.y);
+    end.right = Math.max(end.right, p.x + p.w);
+    end.bottom = Math.max(end.bottom, p.y + p.h);
+  }
+  if (d.rotor) {
+    const b = rotorBox(d.rotor, 1);
+    end.left = Math.min(end.left, b.left);
+    end.top = Math.min(end.top, b.top);
+    end.right = Math.max(end.right, b.right);
+    end.bottom = Math.max(end.bottom, b.bottom);
+  }
+  const boxes = Array.from({ length: STEPS + 1 }, (_, i) => {
+    const e = i / STEPS;
+    const g = ease(e);
+    const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    for (const { p, x, y } of place(d, e)) {
+      box.left = Math.min(box.left, x);
+      box.top = Math.min(box.top, y);
+      box.right = Math.max(box.right, x + p.w);
+      box.bottom = Math.max(box.bottom, y + p.h);
+    }
+    if (d.rotor) {
+      const b = rotorBox(d.rotor, e);
+      box.left = Math.min(box.left, b.left);
+      box.top = Math.min(box.top, b.top);
+      box.right = Math.max(box.right, b.right);
+      box.bottom = Math.max(box.bottom, b.bottom);
+    }
+    // Ease in the drawing's own margins.
+    box.left -= (end.left - frame.left) * g;
+    box.top -= (end.top - frame.top) * g;
+    box.right += (frame.left + frame.width - end.right) * g;
+    box.bottom += (frame.top + frame.height - end.bottom) * g;
+    return box;
+  });
+  const xs = smooth(boxes.map((b) => (b.left + b.right) / 2));
+  const ys = smooth(boxes.map((b) => (b.top + b.bottom) / 2));
+  // The zoom that still fits everything around the averaged centre.
+  const fits = boxes.map((b, i) => Math.min(
+    d.maxZoom,
+    frame.width / 2 / Math.max(b.right - xs[i], xs[i] - b.left),
+    frame.height / 2 / Math.max(b.bottom - ys[i], ys[i] - b.top),
+  ));
+  const zooms = smooth(fits.map((_, i) => Math.min(...around(fits, i))));
+  return zooms.map((zoom, i) => ({ x: xs[i], y: ys[i], zoom }));
+}
+
+function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, path: Camera[], sheet: HTMLImageElement, e: number, turnSheet: HTMLImageElement | null, turn: number, lit: string[], dim: number) {
+  const { frame } = d;
+  const scale = ctx.canvas.width / frame.width;
+  const i = Math.min(STEPS - 1, Math.floor(e * STEPS));
+  const f = e * STEPS - i;
+  const mix = (k: keyof Camera) => path[i][k] + (path[i + 1][k] - path[i][k]) * f;
+  const zoom = scale * mix("zoom");
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.imageSmoothingQuality = "high";
   ctx.setTransform(
     zoom, 0, 0, zoom,
-    (scale * frame.width - zoom * (left + right)) / 2,
-    (scale * frame.height - zoom * (top + bottom)) / 2,
+    (scale * frame.width) / 2 - zoom * mix("x"),
+    (scale * frame.height) / 2 - zoom * mix("y"),
   );
 
-  for (const { p, x, y } of placed) {
+  for (const { p, x, y } of place(d, e)) {
+    ctx.globalAlpha = lit.includes(p.id) ? 1 : 1 - 0.8 * dim;
+    const way = d.spinners?.turns[p.id];
+    if (way && d.spinners && turnSheet) {
+      drawSpinner(ctx, d.spinners, turnSheet, x, y, way * SPINS * turn);
+      continue;
+    }
     ctx.drawImage(sheet, p.sx, p.sy, p.w * DENSITY, p.h * DENSITY, x, y, p.w, p.h);
   }
+  ctx.globalAlpha = 1;
+  if (d.rotor && turnSheet) drawRotor(ctx, d.rotor, turnSheet, e, -TURNS * turn);
 }
 
-export function ExplodedView({ drawing, flip = false, children }: {
+function PartNote({ note, className }: { note: ExplodedNote | null; className: string }) {
+  return (
+    <div className={className}>
+      {note ? (
+        <div className="rounded-2xl bg-white/90 dark:bg-surface-darkCard/95 px-5 py-4 shadow-sm">
+          <p className="text-lg font-semibold text-brand-navy dark:text-white">{note.title}</p>
+          <p className="mt-1 text-base text-brand-slate dark:text-gray-300">{note.text}</p>
+          {note.role && <p className="mt-1.5 text-base font-semibold text-accent">{note.role}</p>}
+        </div>
+      ) : (
+        <p className="text-base text-brand-slate dark:text-gray-400">
+          Point at a part to see what it does.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ExplodedView({ drawing, flip = false, media, children }: {
   drawing: ExplodedDrawing;
   /** On large screens, put the drawing on the left and the text on the right. */
   flip?: boolean;
+  /** Photos or a clip of the real thing, at the foot of the same card. */
+  media?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { frame, labels } = drawing;
+  const { frame, labels, notes } = drawing;
+  const [note, setNote] = useState<ExplodedNote | null>(null);
+  const lit = useRef<string[]>([]); // the parts that stay bright; kept while the others fade back in
+  const picked = useRef(false);
+  const redraw = useRef(() => {});
+
+  const pick = (next: ExplodedNote | null) => {
+    picked.current = next !== null;
+    if (next) lit.current = next.ids;
+    setNote(next);
+    redraw.current();
+  };
+
+  /** The part under the pointer once the drawing is fully apart. Small parts win over the ring around them. */
+  const noteAt = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!notes || Number(stage.current?.style.getPropertyValue("--labels") || 0) < 0.9) return null;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = frame.left + ((event.clientX - box.left) / box.width) * frame.width;
+    const y = frame.top + ((event.clientY - box.top) / box.height) * frame.height;
+    const hit = drawing.parts
+      .filter((p) => x >= p.x - 6 && x <= p.x + p.w + 6 && y >= p.y - 6 && y <= p.y + p.h + 6)
+      .sort((a, b) => a.w * a.h - b.w * b.h)[0];
+    return notes.find((n) => hit && n.ids.includes(hit.id)) ?? null;
+  };
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
@@ -110,17 +357,52 @@ export function ExplodedView({ drawing, flip = false, children }: {
     const sheet = new Image();
     let queued = 0;
     let ready = false;
+    const turning = drawing.rotor ?? drawing.spinners;
+    const turnSheet = turning ? new Image() : null;
+    let shown = NaN; // the progress on screen, which trails the scroll position a little
+    let last = 0;
+    let dim = 0; // how far the parts that are not picked have faded
+    const path = planCamera(drawing);
 
-    const render = () => {
+    const paint = () => {
+      // Blades turn from the moment the drawing scrolls into view, and slow to a stop before the labels appear.
+      const room = Math.max(1, (track.current?.offsetHeight ?? 0) - (pinned.current?.offsetHeight ?? 0));
+      const from = -window.innerHeight / room;
+      const left = 1 - clamp((shown - from) / (0.74 - from));
+      draw(ctx, drawing, path, sheet, clamp((shown - 0.06) / 0.72), turnSheet, still.matches ? 0 : left * left, lit.current, dim);
+    };
+
+    const render = (now: number) => {
       queued = 0;
       if (!ready || !track.current || !pinned.current || !stage.current) return;
       const room = track.current.offsetHeight - pinned.current.offsetHeight;
       const top = parseFloat(getComputedStyle(pinned.current).top) || 0;
-      const p = still.matches || room <= 0 ? 1 : clamp((top - track.current.getBoundingClientRect().top) / room);
-      draw(ctx, drawing, sheet, clamp((p - 0.06) / 0.72));
-      stage.current.style.setProperty("--labels", String(ease((p - 0.74) / 0.12)));
+      const p = still.matches || room <= 0 ? 1 : Math.min(1, (top - track.current.getBoundingClientRect().top) / room);
+      // Off screen, keep up without drawing, so only the drawing in view uses the graphics card.
+      const area = track.current.getBoundingClientRect();
+      if (area.bottom < -200 || area.top > window.innerHeight + 200) { shown = p; return; }
+      // A mouse wheel moves the page in jumps. Glide to the new position instead of jumping with it.
+      const gap = Math.min(now - last, 34);
+      last = now;
+      shown = Number.isNaN(shown) || still.matches ? p : shown + (p - shown) * (1 - Math.exp(-gap / FOLLOW));
+      if (Math.abs(p - shown) < 0.0005) shown = p;
+      const settled = ease((shown - 0.74) / 0.12);
+      if (settled < 0.5 && picked.current) { picked.current = false; setNote(null); }
+      const goal = picked.current ? 1 : 0;
+      dim = still.matches ? goal : dim + (goal - dim) * (1 - Math.exp(-gap / 70));
+      if (Math.abs(goal - dim) < 0.01) dim = goal;
+      paint();
+      stage.current.style.setProperty("--labels", String(settled));
+      pinned.current.style.setProperty("--labels", String(settled));
+      if (shown !== p || dim !== goal) queue();
     };
-    const queue = () => { if (!queued) queued = requestAnimationFrame(render); };
+    const queue = () => {
+      if (queued) return;
+      // After a rest, count time from now, not from the last move.
+      if (performance.now() - last > 100) last = performance.now() - 16;
+      queued = requestAnimationFrame(render);
+    };
+    redraw.current = queue;
     const resize = () => {
       // The observer can still fire once after the page has been left.
       if (!stage.current) return;
@@ -128,6 +410,8 @@ export function ExplodedView({ drawing, flip = false, children }: {
       if (ctx.canvas.width !== width) {
         ctx.canvas.width = width;
         ctx.canvas.height = Math.round((width * frame.height) / frame.width);
+        // Setting the size clears the canvas, so draw again at once to avoid a blank flash.
+        if (ready && !Number.isNaN(shown)) paint();
       }
       queue();
     };
@@ -137,7 +421,8 @@ export function ExplodedView({ drawing, flip = false, children }: {
       if (!entry.isIntersecting) return;
       loader.disconnect();
       sheet.src = drawing.sheet;
-      sheet.decode().then(() => { ready = true; queue(); }).catch(() => {});
+      if (turnSheet && turning) turnSheet.src = turning.sheet;
+      Promise.all([sheet.decode(), turnSheet?.decode()]).then(() => { ready = true; queue(); }).catch(() => {});
     }, { rootMargin: "150% 0px" });
     loader.observe(track.current);
 
@@ -155,22 +440,34 @@ export function ExplodedView({ drawing, flip = false, children }: {
   }, [drawing, frame]);
 
   return (
+    <div className="exploded-band">
     <div ref={track} className="exploded-track">
       <div
         ref={pinned}
-        className="exploded-pinned flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-4 lg:gap-8 pt-6 lg:pt-0"
+        className="exploded-pinned max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-4 lg:gap-8 pt-6 lg:pt-0"
       >
-        <div className={`lg:col-span-4 ${flip ? "lg:order-last" : ""}`}>{children}</div>
+        <div className={`lg:col-span-4 ${flip ? "lg:order-last" : ""}`}>{children}
+          {notes && (
+            <div aria-live="polite" className="hidden lg:block mt-7 h-[10rem]" style={{ opacity: "var(--labels, 0)" }}>
+              <PartNote note={note} className="" />
+            </div>
+          )}
+          {notes && <p className="lg:hidden mt-1 text-base text-brand-slate dark:text-gray-400">Tap a part to see what it does.</p>}
+        </div>
 
-        <div className="lg:col-span-8 flex-1 min-h-0 flex items-center justify-center">
+        <div className={`lg:col-span-8 flex-1 min-h-0 flex items-center justify-center ${flip ? "exploded-reach-left" : "exploded-reach-right"}`}>
           <div
             ref={stage}
-            className="exploded-stage relative"
+            className="exploded-stage exploded-glow relative"
             style={{ aspectRatio: `${frame.width} / ${frame.height}`, "--shape": frame.width / frame.height } as React.CSSProperties}
+            onPointerMove={(event) => { if (event.pointerType === "mouse") { const n = noteAt(event); if (n !== note) pick(n); } }}
+            onPointerLeave={(event) => { if (event.pointerType === "mouse") pick(null); }}
+            onClick={(event) => { if (notes) pick(noteAt(event as unknown as React.PointerEvent<HTMLDivElement>)); }}
           >
             <canvas ref={canvas} role="img" aria-label={drawing.alt} className="absolute inset-0 w-full h-full" />
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ opacity: "var(--labels, 0)" }}>
+            <div className="absolute inset-0 pointer-events-none" style={{ opacity: "var(--labels, 0)" }}>
               <svg
+                aria-hidden="true"
                 viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
                 className="absolute inset-0 w-full h-full"
               >
@@ -185,10 +482,20 @@ export function ExplodedView({ drawing, flip = false, children }: {
                   />
                 ))}
               </svg>
-              {labels.map((l) => (
-                <span
+              {labels.map((l) => {
+                const about = notes?.find((n) => n.title === l.text);
+                const Tag = about ? "button" : "span";
+                return (
+                <Tag
                   key={l.text}
-                  className={`absolute whitespace-nowrap text-sm font-semibold ${l.small ? "" : "hidden sm:block"} ${l.mine ? "text-accent" : "text-brand-navy dark:text-white"}`}
+                  {...(about ? {
+                    type: "button" as const,
+                    onFocus: () => pick(about),
+                    onBlur: () => pick(null),
+                    onPointerMove: (event: React.PointerEvent) => { event.stopPropagation(); if (note !== about) pick(about); },
+                    onClick: (event: React.MouseEvent) => { event.stopPropagation(); pick(about); },
+                  } : {})}
+                  className={`${about ? "pointer-events-auto cursor-pointer rounded-md hover:text-accent" : ""} ${note && note === about ? "!text-accent" : ""} absolute whitespace-nowrap text-sm font-semibold ${l.small ? "" : "hidden sm:block"} ${l.mine ? "text-accent" : "text-brand-navy dark:text-white"}`}
                   style={{
                     left: `${((l.x - frame.left) / frame.width) * 100}%`,
                     top: `${((l.y - frame.top) / frame.height) * 100}%`,
@@ -196,12 +503,20 @@ export function ExplodedView({ drawing, flip = false, children }: {
                   }}
                 >
                   {l.text}
-                </span>
-              ))}
+                </Tag>
+                );
+              })}
             </div>
           </div>
         </div>
+        {note && (
+          <div aria-live="polite" className="exploded-note lg:hidden absolute inset-x-3 top-3 pointer-events-none">
+            <PartNote note={note} className="" />
+          </div>
+        )}
       </div>
+    </div>
+      {media}
     </div>
   );
 }

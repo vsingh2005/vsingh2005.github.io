@@ -4,7 +4,6 @@ import { MiiSleepingMascot } from "@/components/graphics/MiiSleepingMascot";
 
 const LINKS = [
   { name: "GitHub", href: PERSONAL_INFO.github },
-  { name: "LinkedIn", href: PERSONAL_INFO.linkedin },
   { name: "Devpost", href: PERSONAL_INFO.devpost },
   { name: "Resume (PDF)", href: PERSONAL_INFO.resumePdf },
   { name: "Portfolio (PDF)", href: PERSONAL_INFO.portfolioPdf },
@@ -12,7 +11,7 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-24 border-t border-surface-lightBorder dark:border-surface-darkBorder py-10">
+    <footer className="relative mt-20 border-t border-surface-lightBorder dark:border-surface-darkBorder py-8">
       {/* The Mii naps on the footer's top border */}
       <div className="absolute -top-[80px] sm:-top-[96px] right-6 sm:right-16 lg:right-32">
         <MiiSleepingMascot />
