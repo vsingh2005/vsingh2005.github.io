@@ -41,10 +41,10 @@ export function RecruiterBriefModal({ isOpen, onClose }: RecruiterBriefModalProp
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="brief-title" className="text-3xl font-display font-bold tracking-tight">{PERSONAL_INFO.name}</h2>
+            <h2 id="brief-title" className="text-3xl font-display font-extrabold">{PERSONAL_INFO.name}</h2>
             <p className={`mt-1 ${text}`}>BS Computer Engineering &apos;26, MS Business Analytics &apos;27, UMass Amherst</p>
           </div>
-          <button type="button" onClick={onClose} className="p-2 -mr-2 rounded-xl" aria-label="Close recruiter brief">
+          <button type="button" onClick={onClose} className="p-2 -mr-2 rounded-xl" aria-label="Close quick summary">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -66,7 +66,7 @@ export function RecruiterBriefModal({ isOpen, onClose }: RecruiterBriefModalProp
           <div>
             <dt className={label}>Roles I&apos;m looking for</dt>
             <dd className={text}>
-              <ul>{brief.targetRoles.map((role) => <li key={role}>{role}</li>)}</ul>
+              {brief.targetRoles.join(", ")}
             </dd>
           </div>
           <div>

@@ -54,7 +54,7 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-14 sm:py-20 scroll-mt-16">
+    <section id="contact" className="py-14 sm:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Direct Outreach & Socials */}
@@ -89,7 +89,7 @@ export function ContactSection() {
                   <div className="w-14 h-14 rounded-xl bg-brand-lightLime border-2 border-brand-navy flex items-center justify-center mx-auto text-brand-navy">
                     <Check className="w-7 h-7" />
                   </div>
-                  <h3 className="text-2xl font-bold font-display text-brand-navy dark:text-white">
+                  <h3 className="text-2xl font-extrabold font-display text-brand-navy dark:text-white">
                     Opening your email app
                   </h3>
                   <p className="text-base text-brand-slate dark:text-gray-300 max-w-md mx-auto">
@@ -108,7 +108,7 @@ export function ContactSection() {
               ) : (
                 <form noValidate onSubmit={handleSubmit} className="space-y-6">
                   <div className="flex items-center justify-between pb-3 border-b border-surface-lightBorder dark:border-surface-darkBorder">
-                    <h3 className="text-base font-bold font-display text-brand-navy dark:text-white">
+                    <h3 className="text-base font-extrabold font-display text-brand-navy dark:text-white">
                       Write to me
                     </h3>
                   </div>

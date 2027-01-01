@@ -35,7 +35,7 @@ export function MetricsBar() {
     <section className="py-10 border-y border-surface-lightBorder dark:border-surface-darkBorder bg-white/70 dark:bg-surface-darkCard/50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-brand-navy dark:text-white tracking-tight text-center sm:text-left">
+          <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-brand-navy dark:text-white text-center sm:text-left">
             Highlights from robotics, cloud, and teaching
           </h2>
           <div className="shrink-0 flex justify-center sm:justify-end">
@@ -50,7 +50,7 @@ export function MetricsBar() {
               className={`neo-card p-5 sm:p-6 rounded-xl bg-white dark:bg-surface-darkCard border-2 border-brand-navy dark:border-surface-darkBorder border-t-4 ${stat.accent} shadow-solid-sm dark:shadow-none flex flex-col justify-between`}
             >
               <div>
-                <span className="block text-3xl sm:text-4xl font-display font-black text-brand-navy dark:text-white tracking-tight mb-3">
+                <span className="block text-3xl sm:text-4xl font-display font-black text-brand-navy dark:text-white mb-3">
                   {stat.value}
                 </span>
                 <h3 className="text-sm font-bold text-brand-navy dark:text-white leading-snug">

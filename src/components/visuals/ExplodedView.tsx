@@ -14,6 +14,8 @@ export interface ExplodedPart {
   y: number;
   dx: number;
   dy: number;
+  // Slide this far first, to get clear of a neighbour, and then move to the exploded position.
+  back?: [number, number];
 }
 
 export interface ExplodedLabel {
@@ -104,11 +106,14 @@ function place(d: ExplodedDrawing, e: number) {
   const g = ease(e);
   const base = d.parts.find((p) => p.id === d.anchor) ?? { dx: 0, dy: 0 };
   return d.parts.map((p) => {
-    const t = ease((e - (d.start[p.id] ?? 0)) / TRAVEL);
+    const along = clamp((e - (d.start[p.id] ?? 0)) / TRAVEL);
+    const [bx, by] = p.back ?? [0, 0];
+    const slide = p.back ? ease(along / 0.42) : 0;
+    const t = p.back ? ease((along - 0.3) / 0.7) : ease(along);
     return {
       p,
-      x: p.x + base.dx * (1 - g) + (p.dx - base.dx) * (1 - t),
-      y: p.y + base.dy * (1 - g) + (p.dy - base.dy) * (1 - t),
+      x: p.x + base.dx * (1 - g) + (p.dx - base.dx) * (1 - t) + bx * (slide - t),
+      y: p.y + base.dy * (1 - g) + (p.dy - base.dy) * (1 - t) + by * (slide - t),
     };
   });
 }
@@ -313,7 +318,8 @@ function PartNote({ note, className }: { note: ExplodedNote | null; className: s
   );
 }
 
-export function ExplodedView({ drawing, flip = false, media, children }: {
+export function ExplodedView({ id, drawing, flip = false, media, children }: {
+  id?: string;
   drawing: ExplodedDrawing;
   /** On large screens, put the drawing on the left and the text on the right. */
   flip?: boolean;
@@ -404,6 +410,9 @@ export function ExplodedView({ drawing, flip = false, media, children }: {
     };
     redraw.current = queue;
     const resize = () => {
+      // A borderless window can reach behind the taskbar. Keep that strip free, so it does not hide the drawing.
+      const hidden = window.screenY + window.outerHeight - ((window.screen as Screen & { availTop?: number }).availTop ?? 0) - window.screen.availHeight;
+      document.documentElement.style.setProperty("--covered", `${Math.min(80, Math.max(0, hidden || 0))}px`);
       // The observer can still fire once after the page has been left.
       if (!stage.current) return;
       const width = Math.round(stage.current.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
@@ -428,19 +437,21 @@ export function ExplodedView({ drawing, flip = false, media, children }: {
 
     const watcher = new ResizeObserver(resize);
     watcher.observe(stage.current);
+    window.addEventListener("resize", resize);
     window.addEventListener("scroll", queue, { passive: true });
     still.addEventListener("change", queue);
     return () => {
       cancelAnimationFrame(queued);
       watcher.disconnect();
       loader.disconnect();
+      window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", queue);
       still.removeEventListener("change", queue);
     };
   }, [drawing, frame]);
 
   return (
-    <div className="exploded-band">
+    <div id={id} className="exploded-band">
     <div ref={track} className="exploded-track">
       <div
         ref={pinned}

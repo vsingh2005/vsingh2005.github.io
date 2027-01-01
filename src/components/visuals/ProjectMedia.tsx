@@ -12,7 +12,7 @@ const frame = "max-w-6xl mx-auto px-4 sm:px-6 pb-8 sm:pb-14";
 export function DroneMedia() {
   return (
     <div className={frame}>
-      <h4 className="text-3xl sm:text-4xl font-display font-bold leading-tight text-brand-navy dark:text-white">A crash in the final round</h4>
+      <h4 className="text-3xl sm:text-4xl font-display font-extrabold leading-tight text-brand-navy dark:text-white">A crash in the final round</h4>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-brand-slate dark:text-gray-200">
         Our drone and the eventual winner&apos;s flew right into each other. Both were wrecked, and we still came in second.
       </p>
@@ -26,7 +26,11 @@ export function DroneMedia() {
           />
           <figcaption className={caption}>The midair collision at half speed. Ours is the black one.</figcaption>
         </figure>
-        <figure>
+        <figure className="relative">
+          <div className="hidden lg:flex absolute right-8 bottom-full items-start gap-3">
+            <p className="crash-says">Still got 2nd!</p>
+            <img src="/images/mii-arms-open.webp" alt="" width={100} height={165} className="h-[8.5rem] w-auto" />
+          </div>
           <img
             src="/images/projects/drone-grabber.webp"
             alt="The drone seen from above with its striped grabber fingers"

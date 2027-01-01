@@ -1,26 +1,25 @@
 import React from "react";
 
-const GROUPS = [
-  { title: "Cloud", skills: ["Terraform", "AWS (EC2, S3, IAM, VPC)", "Docker", "Linux", "CI/CD", "AWS Braket"] },
-  { title: "Embedded and hardware", skills: ["C and C++", "STM32 and ESP32", "LTSpice", "SystemVerilog", "UART, I2C, SPI", "PCB design and soldering"] },
-  { title: "Data and machine learning", skills: ["Python", "SQL", "PyTorch", "PennyLane", "NumPy and pandas", "Computer vision on edge devices"] },
-  { title: "Tools", skills: ["Git", "Bash", "TypeScript and Next.js", "FastAPI", "Wireshark"] },
-];
+const Tool = ({ children }: { children: React.ReactNode }) => <strong className="font-bold text-brand-navy dark:text-white">{children}</strong>;
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="scroll-mt-16 py-14 sm:py-20">
+    <section id="skills" className="py-14 sm:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <h2 className="section-title">What I work with</h2>
-        <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-          {GROUPS.map((g) => (
-            <div key={g.title}>
-              <h3 className="text-lg font-bold text-brand-navy dark:text-white">{g.title}</h3>
-              <ul className="mt-3 space-y-1.5 text-base text-brand-slate dark:text-gray-300">
-                {g.skills.map((s) => <li key={s}>{s}</li>)}
-              </ul>
-            </div>
-          ))}
+        <div className="mt-7 max-w-4xl space-y-6 text-xl sm:text-2xl leading-relaxed text-brand-slate dark:text-gray-300">
+          <p>
+            For cloud work I write <Tool>Terraform</Tool> and <Tool>Bash</Tool>, run things in <Tool>Docker</Tool> on <Tool>Linux</Tool>,
+            set up <Tool>CI/CD</Tool>, and use <Tool>AWS</Tool>: EC2, S3, IAM, VPC, and Braket.
+          </p>
+          <p>
+            On the bench it&apos;s <Tool>C and C++</Tool> on <Tool>STM32</Tool> and <Tool>ESP32</Tool> boards, talking over UART, I2C, or SPI.
+            I simulate circuits in <Tool>LTSpice</Tool>, write <Tool>SystemVerilog</Tool>, design PCBs, and solder them.
+          </p>
+          <p>
+            For data and machine learning I use <Tool>Python</Tool>, <Tool>SQL</Tool>, <Tool>PyTorch</Tool>, PennyLane, NumPy, and pandas.
+            This site runs on <Tool>TypeScript</Tool> and Next.js, and I&apos;ve also used FastAPI and Wireshark.
+          </p>
         </div>
       </div>
     </section>

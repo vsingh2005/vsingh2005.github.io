@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --bar: 5.6rem; /* the header, with the gap above and below it */
   --bg-color: #FBFBF9;
   --text-primary: #18181B;
   --text-secondary: #52525B;
@@ -26,11 +27,13 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--bar);
 }
 
 body {
   background-color: var(--bg-color);
   color: var(--text-primary);
+  font-weight: 500;
   overflow-x: hidden;
   min-height: 100vh;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -75,7 +78,7 @@ body {
     @apply text-brand-emberDeep dark:text-brand-ember;
   }
   .section-title {
-    @apply text-4xl sm:text-5xl font-display font-bold tracking-tight leading-[1.08] text-brand-navy dark:text-white max-w-2xl;
+    @apply text-4xl sm:text-5xl font-display font-extrabold leading-[1.12] text-brand-navy dark:text-white max-w-2xl;
     text-wrap: balance;
   }
   .btn-primary {
@@ -115,19 +118,32 @@ body {
   margin-inline: calc(50% - 50vw + clamp(0.5rem, 1.2vw, 1.25rem));
   margin-top: clamp(0.5rem, 1.2vw, 1.25rem);
   border-radius: clamp(1.5rem, 3vw, 2.75rem);
-  background: #dbe4f6;
+  background: #a9c3ff;
 }
 
 .dark .exploded-band {
-  background: #34497c;
+  background: #1f4fd1;
 }
 
 .exploded-band ~ .exploded-band {
-  background: #f2dfcf;
+  background: #ffbd8f;
 }
 
 .dark .exploded-band ~ .exploded-band {
-  background: #40281a;
+  background: #b43a0c;
+}
+
+/* Text on the bold cards: near black by day, near white at night. */
+.exploded-band .text-brand-slate {
+  color: #262b36;
+}
+
+.dark .exploded-band .text-brand-slate {
+  color: #f3f5fa;
+}
+
+.exploded-band .text-link {
+  text-decoration-color: currentColor;
 }
 
 
@@ -135,24 +151,24 @@ body {
 
 .exploded-pinned {
   position: sticky;
-  top: 4rem;
-  height: calc(100svh - 4rem);
+  top: var(--bar);
+  height: calc(100svh - var(--bar) - var(--covered, 0px));
 }
 
 /* As wide as fits under the text (beside it on large screens). --shape is the drawing's width over its height. */
 .exploded-stage {
-  width: min(100%, calc((100svh - 25rem) * var(--shape)));
+  width: min(100%, calc((100svh - var(--covered, 0px) - 26rem) * var(--shape)));
 }
 
 @media (min-width: 640px) {
   .exploded-stage {
-    width: min(100%, calc((100svh - 27rem) * var(--shape)));
+    width: min(100%, calc((100svh - var(--covered, 0px) - 28rem) * var(--shape)));
   }
 }
 
 @media (min-width: 1024px) {
   .exploded-stage {
-    width: min(100%, calc((100svh - 6rem) * var(--shape)));
+    width: min(100%, calc((100svh - var(--covered, 0px) - var(--bar) - 2rem) * var(--shape)));
   }
 }
 
@@ -512,10 +528,9 @@ body {
 
 .tv-clock strong {
   display: block;
-  font-family: var(--font-mono), monospace;
-  font-size: 6.4cqw;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-size: 6.6cqw;
+  font-weight: 800;
 }
 
 .tv-clock small {
@@ -743,3 +758,320 @@ body {
   }
 }
 
+
+/* The bar at the top is a sheet of glass. It floats, and the page shows through it. */
+.shelf-bar {
+  position: sticky;
+  top: 0.6rem;
+  z-index: 40;
+  width: min(100% - 1rem, 75rem);
+  margin: 0.6rem auto 0;
+  border-radius: 1.6rem;
+  background: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.5));
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 0 -8px 16px -10px rgb(255 255 255 / 0.8), 0 10px 30px rgb(20 30 50 / 0.16);
+}
+
+.dark .shelf-bar {
+  background: linear-gradient(rgb(46 54 71 / 0.72), rgb(24 29 40 / 0.68));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 -10px 18px -12px rgb(255 255 255 / 0.28), 0 12px 34px rgb(0 0 0 / 0.42);
+}
+
+/* An open menu needs a calmer background to stay readable. */
+.shelf-bar.is-open {
+  background: rgb(250 251 253 / 0.93);
+}
+
+.dark .shelf-bar.is-open {
+  background: rgb(28 33 44 / 0.94);
+}
+
+.shelf-rail {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-left: 2.4rem;
+  margin-right: 1.5rem;
+}
+
+.shelf-toy {
+  position: absolute;
+  bottom: 1.4rem;
+  display: none;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 1100px) {
+  .shelf-toy {
+    display: block;
+  }
+}
+
+.shelf-toy img {
+  transform-origin: 50% 100%;
+  transition: transform 0.28s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.shelf-toy:hover img,
+.shelf-toy:focus-visible img,
+.shelf-toy.is-near img {
+  transform: scale(1.1);
+}
+
+/* Soft shadows on the floor. */
+.shelf-toy::before,
+.shelf-me::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  right: 4%;
+  bottom: -0.16rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: rgb(15 20 30 / 0.28);
+  filter: blur(2px);
+}
+
+.shelf-rail {
+  isolation: isolate;
+}
+
+/* A light behind the toys, so the dark ones show up at night. */
+.dark .shelf-toy img {
+  filter: drop-shadow(0 0 0.5px #cfd8e6) brightness(1.35);
+}
+
+/* The name sits under the toy, on the floor. */
+.shelf-toy span {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  color: #363e4b;
+  transition: background 0.2s, color 0.2s;
+}
+
+.dark .shelf-toy span {
+  color: #e3e8f0;
+}
+
+.shelf-toy:hover span,
+.shelf-toy.is-near span {
+  background: #1d2433;
+  color: #ffffff;
+}
+
+.dark .shelf-toy:hover span,
+.dark .shelf-toy.is-near span {
+  background: #ffffff;
+  color: #1d2433;
+}
+
+.shelf-me {
+  position: absolute;
+  left: -2.7rem;
+  bottom: 1.35rem;
+  width: 1.35rem;
+  height: 2.75rem;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.shelf-me img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.shelf-me img + img,
+.shelf-me.is-running img:first-child {
+  visibility: hidden;
+}
+
+.shelf-me.is-running img + img {
+  visibility: visible;
+  animation: shelf-run 0.26s ease-in-out infinite alternate;
+}
+
+.shelf-me.is-back img {
+  scale: -1 1;
+}
+
+@keyframes shelf-run {
+  from {
+    transform: rotate(-3deg);
+  }
+
+  to {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+/* What the character says about the crash. */
+.crash-says {
+  position: relative;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  color: #1d212b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.crash-says::after {
+  content: "";
+  position: absolute;
+  right: -0.25rem;
+  top: 0.85rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  rotate: 45deg;
+  background: inherit;
+}
+
+/* Facts about a project, like the metal plate on a machine. */
+.name-plate {
+  display: grid;
+  gap: 1.1rem 2rem;
+  padding: 1.6rem 1.9rem;
+  border-radius: 1.4rem;
+  background: radial-gradient(circle at 0.85rem 0.85rem, #8f98a6 0.22rem, transparent 0.25rem),
+    radial-gradient(circle at calc(100% - 0.85rem) 0.85rem, #8f98a6 0.22rem, transparent 0.25rem),
+    radial-gradient(circle at 0.85rem calc(100% - 0.85rem), #8f98a6 0.22rem, transparent 0.25rem),
+    radial-gradient(circle at calc(100% - 0.85rem) calc(100% - 0.85rem), #8f98a6 0.22rem, transparent 0.25rem),
+    linear-gradient(160deg, #e7ebf0, #d3dae3);
+}
+
+.dark .name-plate {
+  background: radial-gradient(circle at 0.85rem 0.85rem, #7d889a 0.22rem, transparent 0.25rem),
+    radial-gradient(circle at calc(100% - 0.85rem) 0.85rem, #7d889a 0.22rem, transparent 0.25rem),
+    radial-gradient(circle at 0.85rem calc(100% - 0.85rem), #7d889a 0.22rem, transparent 0.25rem),
+    radial-gradient(circle at calc(100% - 0.85rem) calc(100% - 0.85rem), #7d889a 0.22rem, transparent 0.25rem),
+    linear-gradient(160deg, #333c4c, #262d3a);
+}
+
+@media (min-width: 640px) {
+  .name-plate {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.name-plate dt {
+  font-size: 0.95rem;
+  color: #515a68;
+}
+
+.dark .name-plate dt {
+  color: #b4bdcb;
+}
+
+.name-plate dd {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1d212b;
+}
+
+.dark .name-plate dd {
+  color: #ffffff;
+}
+
+.name-plate dd span {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #515a68;
+}
+
+.dark .name-plate dd span {
+  color: #c3cad6;
+}
+
+/* Project names that fill their column. Short windows get a smaller one, so the text below still fits. */
+.fit-title svg {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .exploded-pinned .fit-title svg {
+    width: min(100%, 48svh);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 43rem) {
+  .exploded-pinned .fit-title svg {
+    width: min(100%, 41svh);
+  }
+
+  .short-hide {
+    display: none !important;
+  }
+
+  .exploded-pinned [aria-live="polite"] {
+    height: 7.5rem;
+    margin-top: 1.25rem;
+  }
+}
+
+/* Small, slow motion inside the stretched letters. */
+.star-gust {
+  stroke-dasharray: 1 1.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .star-tread {
+    animation: star-tread 0.9s linear infinite;
+  }
+
+  .star-blades {
+    animation: star-blades 1.3s ease-in-out infinite alternate;
+  }
+
+  .star-gust {
+    animation: star-gust 4.5s ease-in-out infinite;
+  }
+
+  .star-gust.is-late {
+    animation-delay: 0.45s;
+  }
+}
+
+@keyframes star-tread {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* A propeller seen almost edge-on: it gets narrow, and comes back with the blades swapped. */
+@keyframes star-blades {
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes star-gust {
+  0% {
+    stroke-dashoffset: 1.1;
+  }
+
+  35%,
+  75% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -1.1;
+  }
+}

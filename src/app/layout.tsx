@@ -1,26 +1,20 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
+// M PLUS Rounded 1c, a Japanese rounded typeface. Kept in the repo, so the build needs no network.
+const rounded = localFont({
+  src: [
+    { path: "../fonts/m-plus-rounded-1c-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/m-plus-rounded-1c-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/m-plus-rounded-1c-latin-700-normal.woff2", weight: "600 700" },
+    { path: "../fonts/m-plus-rounded-1c-latin-800-normal.woff2", weight: "800 900" },
+  ],
+  variable: "--font-rounded",
   display: "swap",
 });
 
@@ -79,7 +73,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark scroll-smooth ${plusJakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`dark scroll-smooth ${rounded.variable}`}
     >
       <body className="antialiased selection:bg-brand-ember selection:text-brand-charcoal relative font-sans transition-colors duration-200">
         <ThemeProvider>

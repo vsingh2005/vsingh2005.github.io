@@ -1,4 +1,5 @@
 import React from "react";
+import { FitTitle } from "@/components/ui/FitTitle";
 import Link from "next/link";
 import { DroneMedia } from "@/components/visuals/ProjectMedia";
 import { ExplodedDrawing, ExplodedView } from "@/components/visuals/ExplodedView";
@@ -50,10 +51,8 @@ const DRONE: ExplodedDrawing = {
 
 export function DroneExploded() {
   return (
-    <ExplodedView drawing={DRONE} media={<DroneMedia />}>
-      <h3 className="text-4xl sm:text-5xl xl:text-7xl font-display font-bold tracking-tight leading-none text-brand-navy dark:text-white">
-        Payload drone
-      </h3>
+    <ExplodedView id="drone" drawing={DRONE} media={<DroneMedia />}>
+      <FitTitle name="drone" />
       <p className="mt-3 sm:mt-5 text-lg sm:text-xl xl:text-2xl font-semibold text-brand-navy dark:text-white">
         2nd place globally, against 40+ universities.
       </p>
@@ -61,12 +60,12 @@ export function DroneExploded() {
         It&apos;s a 3D-printed FPV quadcopter with a servo-driven grabber that can pick up a one-inch cube and fly off with it. I built it with the UMass
         ASME team for IAM3D 2025.
       </p>
-      <p className="exploded-extra hidden sm:block mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
+      <p className="short-hide exploded-extra hidden sm:block mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
         All the electronics live in one box that slides into the chassis. If the frame broke, we could swap it without
         rewiring anything.
       </p>
       <p className="mt-2 sm:mt-6">
-        <Link href="/projects/asme-mechatronics/" className="text-link">Read the case study</Link>
+        <Link href="/projects/asme-mechatronics/" className="text-link">See how we built it</Link>
       </p>
     </ExplodedView>
   );

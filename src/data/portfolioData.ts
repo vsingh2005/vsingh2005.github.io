@@ -224,146 +224,7 @@ export const EXPERIENCES: Experience[] = [
   }
 ];
 
-export const INDUSTRY_PROJECTS: ProjectCaseStudy[] = [
-  {
-    "id": "equipment-maintenance-planner",
-    "slug": "equipment-maintenance-planner",
-    "title": "Equipment Maintenance Planner",
-    "subtitle": "Still in progress",
-    "category": "Cloud & Systems",
-    "period": "Nov 2026 - Present",
-    "featured": true,
-    "summary": "I'm building one place to plan equipment inspections, repairs, parts, and downtime. Right now it's a prototype that runs on my own computer and keeps equipment records.",
-    "role": "Developer",
-    "technologies": [
-      "Python",
-      "SQLite",
-      "HTTP/JSON APIs",
-      "Pytest",
-      "GitHub Actions"
-    ],
-    "metrics": [
-      {"label": "Status", "value": "In progress", "description": "The base works, and the rest is on the way"},
-      {"label": "Storage", "value": "SQLite", "description": "Records and their history are saved on disk"},
-      {"label": "Interface", "value": "HTTP API", "description": "It answers in JSON"}
-    ],
-    "problem": "Maintenance notes end up spread over spreadsheets and paper, so nobody has the full picture of a machine.",
-    "architecture": {
-      "title": "Keep the records right first",
-      "description": "A small Python API saves equipment records in SQLite. It checks what comes in and keeps a history of every change.",
-      "points": [
-        "It checks the required fields before it saves anything.",
-        "If two people edit the same record, the older edit gets turned away.",
-        "Automated tests cover the checks and the saving.",
-        "It only runs locally, with made-up data."
-      ]
-    },
-    "keyFeatures": [
-      "Working now: saved equipment records, input checks, and change history.",
-      "Next: inspections, work orders, spare parts, and downtime reports."
-    ],
-    "results": [
-      "The code is on GitHub and its tests pass.",
-      "Nobody uses it for real work yet, and it isn't hosted anywhere."
-    ],
-    "links": {
-      "github": "https://github.com/vsingh2005/Equipment-Maintenance-Planner"
-    }
-  },
-  {
-    "id": "delivery-dispatch-tracking",
-    "slug": "delivery-dispatch-tracking",
-    "title": "Delivery Dispatch & Tracking",
-    "subtitle": "Still in progress",
-    "category": "Cloud & Systems",
-    "period": "Nov 2026 - Present",
-    "featured": true,
-    "summary": "I'm building a tool for dispatchers to assign deliveries, follow them, and deal with the ones that go wrong. Right now it's a prototype that runs on my own computer and keeps delivery records.",
-    "role": "Developer",
-    "technologies": [
-      "Python",
-      "SQLite",
-      "HTTP/JSON APIs",
-      "Pytest",
-      "GitHub Actions"
-    ],
-    "metrics": [
-      {"label": "Status", "value": "In progress", "description": "The base works, and the rest is on the way"},
-      {"label": "Storage", "value": "SQLite", "description": "Records and their history are saved on disk"},
-      {"label": "Interface", "value": "HTTP API", "description": "It answers in JSON"}
-    ],
-    "problem": "A dispatcher's day keeps changing. Drivers get moved and deliveries fail, so the records have to keep up.",
-    "architecture": {
-      "title": "Keep the records right first",
-      "description": "A small Python API saves delivery records in SQLite. It checks what comes in and keeps a history of every change.",
-      "points": [
-        "It checks the required fields before it saves anything.",
-        "If two people edit the same record, the older edit gets turned away.",
-        "Automated tests cover the checks and the saving.",
-        "It only runs locally, with made-up data."
-      ]
-    },
-    "keyFeatures": [
-      "Working now: saved delivery records, input checks, and change history.",
-      "Next: driver assignments, delivery updates, failed deliveries, and proof of delivery."
-    ],
-    "results": [
-      "The code is on GitHub and its tests pass.",
-      "Nobody uses it for real work yet, and it isn't hosted anywhere."
-    ],
-    "links": {
-      "github": "https://github.com/vsingh2005/Delivery-Dispatch-Tracking"
-    }
-  },
-  {
-    "id": "product-catalog-search",
-    "slug": "product-catalog-search",
-    "title": "Product Catalog & Search",
-    "subtitle": "Still in progress",
-    "category": "Cloud & Systems",
-    "period": "Nov 2026 - Present",
-    "featured": true,
-    "summary": "I'm building a product catalog that will take supplier imports and let you search it. Right now it's a prototype that runs on my own computer and keeps product records.",
-    "role": "Developer",
-    "technologies": [
-      "Python",
-      "SQLite",
-      "HTTP/JSON APIs",
-      "Pytest",
-      "GitHub Actions"
-    ],
-    "metrics": [
-      {"label": "Status", "value": "In progress", "description": "The base works, and the rest is on the way"},
-      {"label": "Storage", "value": "SQLite", "description": "Records and their history are saved on disk"},
-      {"label": "Interface", "value": "HTTP API", "description": "It answers in JSON"}
-    ],
-    "problem": "Search and imports only work if the product records are clean, so I started with the records.",
-    "architecture": {
-      "title": "Keep the records right first",
-      "description": "A small Python API saves product records in SQLite. It checks what comes in and keeps a history of every change.",
-      "points": [
-        "It checks the required fields before it saves anything.",
-        "If two people edit the same record, the older edit gets turned away.",
-        "Automated tests cover the checks and the saving.",
-        "It only runs locally, with made-up data."
-      ]
-    },
-    "keyFeatures": [
-      "Working now: saved product records, input checks, and change history.",
-      "Next: supplier imports, product variants, inventory, and search."
-    ],
-    "results": [
-      "The code is on GitHub and its tests pass.",
-      "Nobody uses it for real work yet, and it isn't hosted anywhere."
-    ],
-    "links": {
-      "github": "https://github.com/vsingh2005/Product-Catalog-Search"
-    }
-  }
-];
-
 export const PROJECTS: ProjectCaseStudy[] = [
-  ...INDUSTRY_PROJECTS,
   {
     id: "quantum-hybrid-nn",
     slug: "quantum-hybrid-nn",
@@ -633,6 +494,81 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "I kept an eye on the site for a while after that."
     ],
     links: {}
+  },
+  {
+    id: "synccraft",
+    slug: "synccraft",
+    title: "SyncCraft",
+    subtitle: "A Minecraft server that moves between my PC and the cloud",
+    category: "Cloud & Systems",
+    period: "Aug 2026 - Present",
+    featured: false,
+    summary: "Python tools that run a Minecraft server on my own computer or on Google Colab, and keep the world saved in Google Drive. The server can keep running when my PC is off.",
+    role: "I set the direction, tested it, and wrote it with a lot of help from AI coding tools",
+    technologies: ["Python", "Google Drive API", "Google Colab", "OAuth"],
+    metrics: [
+      { label: "Runs on", value: "PC or Colab", description: "The same world works in both places" },
+      { label: "Storage", value: "Google Drive", description: "The world and its backups live there" },
+      { label: "Code", value: "Open source", description: "MIT license" }
+    ],
+    problem: "A Minecraft server only works while the computer behind it is on. Moving the world to another machine by hand is slow, and one bad copy can ruin it.",
+    architecture: {
+      title: "One world, two places to run it",
+      description: "Google Drive holds the world. Whichever machine starts the server downloads the latest save, runs it, and uploads the changes.",
+      points: [
+        "The scripts sign in with OAuth and use the Google Drive API.",
+        "A lock file keeps two machines from syncing at the same time.",
+        "The server saves to Drive on a timer and keeps the latest few backups.",
+        "It checks each save before loading it. If one is damaged, it uses the one before."
+      ]
+    },
+    keyFeatures: [
+      "Players join through a Playit.gg tunnel, so nobody has to open ports on a router.",
+      "You can send commands to the server by editing a text file in Google Drive."
+    ],
+    results: [
+      "The code is on GitHub with a setup guide."
+    ],
+    links: {
+      github: "https://github.com/vsingh2005/SyncCraft"
+    }
+  },
+  {
+    id: "ringos-notepad",
+    slug: "ringos-notepad",
+    title: "Ringo's Notepad",
+    subtitle: "Links and notes that show up on every device",
+    category: "Cloud & Systems",
+    period: "Sep 2026 - Present",
+    featured: false,
+    summary: "A web app for moving links and notes between my phone and my computers. Paste something on one device and it shows up on the others.",
+    role: "I designed it, tested it, and wrote it with a lot of help from AI coding tools",
+    technologies: ["JavaScript", "Yjs", "MQTT", "WebRTC", "GitHub Pages"],
+    metrics: [
+      { label: "Hosting", value: "GitHub Pages", description: "There's no server of my own to run" },
+      { label: "Sync", value: "Real time", description: "Edits from different devices merge" },
+      { label: "Private pages", value: "Encrypted", description: "Locked with a passkey" }
+    ],
+    problem: "Getting a link from a phone to a computer usually means sending yourself a message. This is one page where you paste it once and find it on every device.",
+    architecture: {
+      title: "Syncing without my own server",
+      description: "Each device keeps its own copy and sends its edits through a public MQTT relay. Yjs merges them, so two people can type at once.",
+      points: [
+        "Notes are saved in the browser, so they're still there when you go offline.",
+        "You can lock a page with a passkey. It gets encrypted with AES-GCM before it leaves the device.",
+        "Photos and files go straight between paired devices over WebRTC."
+      ]
+    },
+    keyFeatures: [
+      "Paste a link anywhere on the page and it lands in the list.",
+      "You pair a new device by scanning a QR code."
+    ],
+    results: [
+      "It runs for free, and there's no database to look after."
+    ],
+    links: {
+      github: "https://github.com/vsingh2005/notepad"
+    }
   }
 ];
 

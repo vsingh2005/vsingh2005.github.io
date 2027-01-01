@@ -40,9 +40,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
-        display: ["var(--font-space)", "var(--font-syne)", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        sans: ["var(--font-rounded)", "system-ui", "sans-serif"],
+        display: ["var(--font-rounded)", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "Consolas", "monospace"],
       },
       boxShadow: {
         solid: "3px 3px 0px 0px rgba(24, 24, 27, 1)",

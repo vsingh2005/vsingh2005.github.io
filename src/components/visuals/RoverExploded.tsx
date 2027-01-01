@@ -32,7 +32,7 @@ const ROVER: ExplodedDrawing = {
 export function RoverExploded() {
   return (
     <ExplodedView drawing={ROVER} flip>
-      <h3 className="text-4xl sm:text-5xl xl:text-7xl font-display font-bold tracking-tight leading-none text-brand-navy dark:text-white">
+      <h3 className="text-4xl sm:text-5xl xl:text-7xl font-display font-extrabold leading-none text-brand-navy dark:text-white">
         Excavation rover
       </h3>
       <p className="mt-3 sm:mt-5 text-lg sm:text-xl xl:text-2xl font-semibold text-brand-navy dark:text-white">
@@ -50,7 +50,7 @@ export function RoverExploded() {
         <span className="font-semibold text-accent">Orange labels</span> mark my subteam&apos;s electronics.
       </p>
       <p className="mt-2 sm:mt-6">
-        <Link href="/projects/asme-mechatronics/" className="text-link">Read the case study</Link>
+        <Link href="/projects/asme-mechatronics/" className="text-link">See how we drive it</Link>
       </p>
     </ExplodedView>
   );

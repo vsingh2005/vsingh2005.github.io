@@ -7,19 +7,9 @@ import { ProjectCaseStudy } from "@/data/portfolioData";
 import { PROJECT_IMAGES } from "@/data/projectMedia";
 import { CompareSlider } from "@/components/visuals/CompareSlider";
 
-const heading = "text-2xl font-display font-bold tracking-tight text-brand-navy dark:text-white";
+const heading = "text-2xl font-display font-extrabold text-brand-navy dark:text-white";
 const body = "text-base sm:text-lg leading-relaxed text-brand-slate dark:text-gray-300";
 const rule = "border-surface-lightBorder dark:border-surface-darkBorder";
-
-function BulletList({ items }: { items: string[] }) {
-  return (
-    <ul className={`mt-6 space-y-3 list-disc pl-5 marker:text-brand-ember ${body}`}>
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
 
 export function CaseStudyView({
   project,
@@ -55,7 +45,7 @@ export function CaseStudyView({
         All projects
       </Link>
 
-      <h1 className="mt-10 text-4xl sm:text-5xl font-display font-bold tracking-tight leading-[1.08] text-brand-navy dark:text-white">
+      <h1 className="mt-10 text-4xl sm:text-5xl font-display font-extrabold leading-[1.08] text-brand-navy dark:text-white">
         {project.title}
       </h1>
       <p className={`mt-7 ${body}`}>{project.summary}</p>
@@ -71,11 +61,14 @@ export function CaseStudyView({
       </div>
       )}
 
-      <dl className={`mt-12 border-t ${rule}`}>
-        {facts.map(([label, value]) => (
-          <div key={label} className={`grid grid-cols-[5rem_1fr] gap-4 py-4 border-b text-base ${rule}`}>
-            <dt className="text-brand-slate dark:text-gray-400">{label}</dt>
-            <dd className="font-semibold text-brand-navy dark:text-white">{value}</dd>
+      <dl className="name-plate mt-12">
+        {[...facts.map(([label, value]) => ({ label, value, note: "" })), ...project.metrics.map((m) => ({ label: m.label, value: m.value, note: m.description }))].map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>
+              {f.value}
+              {f.note && <span>{f.note}</span>}
+            </dd>
           </div>
         ))}
       </dl>
@@ -126,7 +119,7 @@ export function CaseStudyView({
         <section>
           <h2 className={heading}>How it works</h2>
           <p className={`mt-5 ${body}`}>{project.architecture.description}</p>
-          <BulletList items={project.architecture.points} />
+          <p className={`mt-5 ${body}`}>{project.architecture.points.join(" ")}</p>
         </section>
 
         {project.codeSnippet && (
@@ -143,20 +136,12 @@ export function CaseStudyView({
 
         <section>
           <h2 className={heading}>A few details</h2>
-          <BulletList items={project.keyFeatures} />
+          <p className={`mt-5 ${body}`}>{project.keyFeatures.join(" ")}</p>
         </section>
 
         <section>
           <h2 className={heading}>What happened</h2>
-          <dl className="mt-6 space-y-4">
-            {project.metrics.map((m) => (
-              <div key={m.label} className={`max-w-prose ${body}`}>
-                <dt className="inline font-bold text-brand-navy dark:text-white">{m.label}: {m.value}. </dt>
-                <dd className="inline">{m.description}.</dd>
-              </div>
-            ))}
-          </dl>
-          <BulletList items={project.results} />
+          <p className={`mt-5 ${body}`}>{project.results.join(" ")}</p>
         </section>
 
         <section>

@@ -10,10 +10,10 @@ export interface ProjectImage {
 export const PROJECT_IMAGES: Record<string, ProjectImage[]> = {
   "asme-mechatronics": [
     {
-      src: "/images/projects/drone.webp?v=2",
+      src: "/images/projects/drone.webp?v=3",
       alt: "CAD render of a four-propeller drone with round blade guards",
-      width: 2186,
-      height: 1294,
+      width: 2168,
+      height: 1523,
       caption: "The 2025 drone. CAD by the UMass ASME IAM3D team.",
     },
     {

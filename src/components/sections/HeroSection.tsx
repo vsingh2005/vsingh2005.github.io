@@ -9,8 +9,8 @@ export function HeroSection() {
     <section className="overflow-hidden pt-10 sm:pt-14 pb-14 sm:pb-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-5">
-          <h1 className="text-5xl sm:text-6xl xl:text-[4.1rem] font-display font-bold tracking-tight leading-[1.02] text-brand-navy dark:text-white">
-            I build things that fly, dig, and <span className="text-accent">deploy themselves.</span>
+          <h1 className="text-[2.65rem] sm:text-6xl lg:text-[3.5rem] font-display font-extrabold leading-[1.02] text-brand-navy dark:text-white">
+            I build robots, and the cloud tools that <span className="text-accent">save people time.</span>
           </h1>
           <p className="mt-6 text-lg leading-relaxed max-w-xl text-brand-slate dark:text-gray-300">
             Hi, I&apos;m Vansh. I got my computer engineering degree at UMass Amherst in 2026, and I&apos;m there until May 2027
@@ -27,7 +27,7 @@ export function HeroSection() {
               onClick={() => window.dispatchEvent(new CustomEvent("open-recruiter-brief"))}
               className="text-link"
             >
-              Recruiter Brief
+              Quick summary
             </button>
           </div>
           <p className="mt-6 text-base text-brand-slate dark:text-gray-400">
