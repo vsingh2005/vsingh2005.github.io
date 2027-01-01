@@ -2,15 +2,17 @@
 
 import React from "react";
 import { PERSONAL_INFO } from "@/data/portfolioData";
+import { Shoulders } from "@/components/layout/Shoulders";
 import { MiiHeroMascot } from "@/components/graphics/MiiHeroMascot";
 
 export function HeroSection() {
   return (
-    <section className="overflow-hidden pt-10 sm:pt-14 pb-14 sm:pb-16">
+    <section className="hero relative overflow-hidden pt-10 sm:pt-14 pb-14 sm:pb-16">
+      <Shoulders kind="cloud" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-5">
           <h1 className="text-[2.65rem] sm:text-6xl lg:text-[3.5rem] font-display font-extrabold leading-[1.02] text-brand-navy dark:text-white">
-            I build robots, and the cloud tools that <span className="text-accent">save people time.</span>
+            I build robots, cloud tools, and <span className="text-accent">things that spin.</span>
           </h1>
           <p className="mt-6 text-lg leading-relaxed max-w-xl text-brand-slate dark:text-gray-300">
             Hi, I&apos;m Vansh. I got my computer engineering degree at UMass Amherst in 2026, and I&apos;m there until May 2027

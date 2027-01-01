@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { OUTLINES } from "@/data/outlines";
+import { Shoulders } from "@/components/layout/Shoulders";
 
 export interface ExplodedPart {
   id: string;
@@ -61,13 +63,15 @@ export interface ExplodedSpinners {
   // The axis, from the part's top left corner, and how flat a circle on the ground looks.
   hub: [number, number];
   tilt: number;
-  // Which parts spin, and which way.
+  // Which parts spin, and which way. The pictures turn counterclockwise (1). A part that turns the other way is
+  // drawn mirrored, because a real propeller that turns the other way has mirrored blades.
   turns: Record<string, number>;
   // Each picture: place in the sheet in pixels, then size and offset from the axis in drawing units.
   pictures: number[][];
 }
 
 export interface ExplodedDrawing {
+  sheetSize?: [number, number]; // the sheet in pixels, for the small pictures
   notes?: ExplodedNote[];
   spinners?: ExplodedSpinners;
   rotor?: ExplodedRotor;
@@ -187,7 +191,7 @@ function drawRotor(ctx: CanvasRenderingContext2D, r: ExplodedRotor, sheet: HTMLI
   ctx.setTransform(m);
 }
 
-function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: HTMLImageElement, x: number, y: number, angle: number) {
+function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: HTMLImageElement, x: number, y: number, angle: number, way: number) {
   const step = 120 / s.pictures.length;
   const deg = ((angle % 120) + 120) % 120;
   const index = Math.round(deg / step);
@@ -197,6 +201,7 @@ function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: 
   const [sx, sy, w, h, ox, oy] = s.pictures[index % s.pictures.length];
   ctx.save();
   ctx.translate(x + s.hub[0], y + s.hub[1]);
+  ctx.scale(way, 1);
   // Turn the nearest picture the rest of the way, flat on the ground.
   ctx.transform(c, -n * s.tilt, n / s.tilt, c, 0, 0);
   ctx.drawImage(sheet, sx, sy, w * s.density, h * s.density, ox, oy, w, h);
@@ -291,13 +296,51 @@ function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, path: Camera[],
     ctx.globalAlpha = lit.includes(p.id) ? 1 : 1 - 0.8 * dim;
     const way = d.spinners?.turns[p.id];
     if (way && d.spinners && turnSheet) {
-      drawSpinner(ctx, d.spinners, turnSheet, x, y, way * SPINS * turn);
+      drawSpinner(ctx, d.spinners, turnSheet, x, y, -SPINS * turn, way);
       continue;
     }
     ctx.drawImage(sheet, p.sx, p.sy, p.w * DENSITY, p.h * DENSITY, x, y, p.w, p.h);
   }
   ctx.globalAlpha = 1;
   if (d.rotor && turnSheet) drawRotor(ctx, d.rotor, turnSheet, e, -TURNS * turn);
+}
+
+/** Every part, small, so they can be picked before the drawing comes apart. */
+function PartTray({ drawing, note, pick }: { drawing: ExplodedDrawing; note: ExplodedNote | null; pick: (n: ExplodedNote | null) => void }) {
+  const notes = drawing.notes ?? [];
+  const [sheetWidth, sheetHeight] = drawing.sheetSize ?? [0, 0];
+  return (
+    <div className="part-tray" style={{ "--columns": Math.ceil(notes.length / 2) } as React.CSSProperties} onPointerLeave={() => pick(null)}>
+      {notes.map((n) => {
+        const part = drawing.parts.find((p) => p.id === n.ids[0]);
+        if (!part) return null;
+        const s = Math.min(50 / part.w, 42 / part.h);
+        return (
+          <button
+            key={n.title}
+            type="button"
+            aria-label={n.title}
+            aria-pressed={note === n}
+            title={n.title}
+            onPointerEnter={() => pick(n)}
+            onFocus={() => pick(n)}
+            onBlur={() => pick(null)}
+            onClick={() => pick(n)}
+          >
+            <span
+              style={{
+                width: part.w * s,
+                height: part.h * s,
+                backgroundImage: `url(${drawing.sheet})`,
+                backgroundSize: `${(sheetWidth * s) / DENSITY}px ${(sheetHeight * s) / DENSITY}px`,
+                backgroundPosition: `${(-part.sx * s) / DENSITY}px ${(-part.sy * s) / DENSITY}px`,
+              }}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function PartNote({ note, className }: { note: ExplodedNote | null; className: string }) {
@@ -334,10 +377,13 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
   const { frame, labels, notes } = drawing;
   const [note, setNote] = useState<ExplodedNote | null>(null);
   const lit = useRef<string[]>([]); // the parts that stay bright; kept while the others fade back in
+  const [loaded, setLoaded] = useState(false);
   const picked = useRef(false);
+  const fromTray = useRef(false);
   const redraw = useRef(() => {});
 
-  const pick = (next: ExplodedNote | null) => {
+  const pick = (next: ExplodedNote | null, tray = false) => {
+    fromTray.current = tray;
     picked.current = next !== null;
     if (next) lit.current = next.ids;
     setNote(next);
@@ -393,7 +439,7 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
       shown = Number.isNaN(shown) || still.matches ? p : shown + (p - shown) * (1 - Math.exp(-gap / FOLLOW));
       if (Math.abs(p - shown) < 0.0005) shown = p;
       const settled = ease((shown - 0.74) / 0.12);
-      if (settled < 0.5 && picked.current) { picked.current = false; setNote(null); }
+      if (settled < 0.5 && picked.current && !fromTray.current) { picked.current = false; setNote(null); }
       const goal = picked.current ? 1 : 0;
       dim = still.matches ? goal : dim + (goal - dim) * (1 - Math.exp(-gap / 70));
       if (Math.abs(goal - dim) < 0.01) dim = goal;
@@ -431,7 +477,7 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
       loader.disconnect();
       sheet.src = drawing.sheet;
       if (turnSheet && turning) turnSheet.src = turning.sheet;
-      Promise.all([sheet.decode(), turnSheet?.decode()]).then(() => { ready = true; queue(); }).catch(() => {});
+      Promise.all([sheet.decode(), turnSheet?.decode()]).then(() => { ready = true; queue(); setLoaded(true); }).catch(() => {});
     }, { rootMargin: "150% 0px" });
     loader.observe(track.current);
 
@@ -451,7 +497,8 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
   }, [drawing, frame]);
 
   return (
-    <div id={id} className="exploded-band">
+    <div id={id} className="exploded-band relative">
+      <Shoulders kind={id === "turbine" ? "wind" : "flight"} />
     <div ref={track} className="exploded-track">
       <div
         ref={pinned}
@@ -459,9 +506,12 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
       >
         <div className={`lg:col-span-4 ${flip ? "lg:order-last" : ""}`}>{children}
           {notes && (
-            <div aria-live="polite" className="hidden lg:block mt-7 h-[10rem]" style={{ opacity: "var(--labels, 0)" }}>
-              <PartNote note={note} className="" />
-            </div>
+            <>
+              <PartTray drawing={drawing} note={note} pick={(n) => pick(n, true)} />
+              <div aria-live="polite" className="part-note hidden lg:block" style={{ "--shown": "var(--labels, 0)" } as React.CSSProperties}>
+                <PartNote note={note} className="" />
+              </div>
+            </>
           )}
           {notes && <p className="lg:hidden mt-1 text-base text-brand-slate dark:text-gray-400">Tap a part to see what it does.</p>}
         </div>
@@ -475,6 +525,9 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
             onPointerLeave={(event) => { if (event.pointerType === "mouse") pick(null); }}
             onClick={(event) => { if (notes) pick(noteAt(event as unknown as React.PointerEvent<HTMLDivElement>)); }}
           >
+            {!loaded && OUTLINES[id ?? ""] && (
+              <div aria-hidden="true" className="skeleton-outline" style={{ "--outline": `url(${OUTLINES[id ?? ""]})` } as React.CSSProperties} />
+            )}
             <canvas ref={canvas} role="img" aria-label={drawing.alt} className="absolute inset-0 w-full h-full" />
             <div className="absolute inset-0 pointer-events-none" style={{ opacity: "var(--labels, 0)" }}>
               <svg

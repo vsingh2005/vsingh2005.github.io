@@ -27,6 +27,7 @@ const DRONE: ExplodedDrawing = {
   parts: DRONE_PARTS,
   spinners: DRONE_PROPELLERS,
   sheet: "/images/projects/drone-parts.webp?v=5",
+  sheetSize: [2800, 3194],
   maxZoom: 1.5,
   frame: { left: -430, top: -660, width: 860, height: 1025 },
   start: {

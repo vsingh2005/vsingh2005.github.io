@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { Shoulders } from "@/components/layout/Shoulders";
 import { Check, AlertCircle } from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 import { mailTo } from "@/lib/mail";
 
-export function ContactSection() {
+export function ContactSection({ asPage = false }: { asPage?: boolean }) {
+  const Title = asPage ? "h1" : "h2";
+  const Sub = asPage ? "h2" : "h3";
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -54,15 +57,16 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-14 sm:py-20">
+    <section id="contact" className="relative py-14 sm:py-20">
+      <Shoulders kind="traces" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Direct Outreach & Socials */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-5">
-              <h2 className="section-title">
+              <Title className="section-title">
                 Hiring? I can start in January 2027, and I&apos;d love to hear from you.
-              </h2>
+              </Title>
               <p className="text-lg text-brand-slate dark:text-gray-300 leading-relaxed font-normal">
                 I&apos;m looking for work in cloud infrastructure, embedded software, or systems engineering. If you just want to talk about a project, that&apos;s fine too.
               </p>
@@ -89,9 +93,9 @@ export function ContactSection() {
                   <div className="w-14 h-14 rounded-xl bg-brand-lightLime border-2 border-brand-navy flex items-center justify-center mx-auto text-brand-navy">
                     <Check className="w-7 h-7" />
                   </div>
-                  <h3 className="text-2xl font-extrabold font-display text-brand-navy dark:text-white">
+                  <Sub className="text-2xl font-extrabold font-display text-brand-navy dark:text-white">
                     Opening your email app
-                  </h3>
+                  </Sub>
                   <p className="text-base text-brand-slate dark:text-gray-300 max-w-md mx-auto">
                     You should see your message there as a draft. If nothing opened, you can find my contact details in my <a href={PERSONAL_INFO.resumePdf} target="_blank" rel="noopener noreferrer" className="underline">resume</a>.
                   </p>
@@ -108,9 +112,9 @@ export function ContactSection() {
               ) : (
                 <form noValidate onSubmit={handleSubmit} className="space-y-6">
                   <div className="flex items-center justify-between pb-3 border-b border-surface-lightBorder dark:border-surface-darkBorder">
-                    <h3 className="text-base font-extrabold font-display text-brand-navy dark:text-white">
+                    <Sub className="text-base font-extrabold font-display text-brand-navy dark:text-white">
                       Write to me
-                    </h3>
+                    </Sub>
                   </div>
 
                   {/* Name & Email Row */}

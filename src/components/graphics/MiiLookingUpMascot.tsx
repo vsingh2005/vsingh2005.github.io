@@ -16,7 +16,7 @@ export function MiiLookingUpMascot({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={() => setIndex((i) => (i + 1) % THOUGHTS.length)}
-      aria-label="Show another thought"
+      title="Show another thought"
       className={`w-[320px] max-w-full flex flex-col items-center select-none ${className}`}
     >
       <span className="min-h-[4.5rem] flex items-center px-5 py-3 rounded-2xl bg-surface-light dark:bg-surface-dark border-2 border-brand-navy dark:border-brand-amber text-base font-semibold text-center text-brand-navy dark:text-white">

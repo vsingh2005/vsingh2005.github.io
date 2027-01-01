@@ -3,8 +3,9 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { PERSONAL_INFO } from "@/data/portfolioData";
+import { PERSONAL_INFO, PROJECTS } from "@/data/portfolioData";
 
 // M PLUS Rounded 1c, a Japanese rounded typeface. Kept in the repo, so the build needs no network.
 const rounded = localFont({
@@ -64,6 +65,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Marks each picture when it has arrived, so the gray stand-in behind it can go. Runs before React does.
+const PICTURES = `(function(d){var s=function(e){var t=e.target;if(t&&(t.tagName==="IMG"||t.tagName==="VIDEO"))t.setAttribute("data-in","")};["load","loadeddata","error"].forEach(function(n){d.addEventListener(n,s,true)});d.documentElement.setAttribute("data-wait","");var c=function(){d.querySelectorAll("img").forEach(function(i){if(i.complete)i.setAttribute("data-in","")})};c();d.addEventListener("DOMContentLoaded",c)})(document)`;
+
 export default function RootLayout({
   children,
 }: {
@@ -77,11 +81,13 @@ export default function RootLayout({
     >
       <body className="antialiased selection:bg-brand-ember selection:text-brand-charcoal relative font-sans transition-colors duration-200">
         <ThemeProvider>
+          <script dangerouslySetInnerHTML={{ __html: PICTURES }} />
           <div className="min-h-screen flex flex-col">
             {/* Top Navigation */}
-            <Navbar />
+            <Navbar projects={PROJECTS.map(({ slug, title, subtitle }) => ({ slug, title, subtitle }))} />
 
             {/* Main Content */}
+            <PageSkeleton />
             <main className="relative z-10 flex-1">
               {children}
             </main>

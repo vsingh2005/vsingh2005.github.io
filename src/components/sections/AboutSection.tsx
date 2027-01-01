@@ -1,13 +1,16 @@
 import React from "react";
+import { Shoulders } from "@/components/layout/Shoulders";
 import { MiiLookingUpMascot } from "@/components/graphics/MiiLookingUpMascot";
 
-export function AboutSection() {
+export function AboutSection({ asPage = false }: { asPage?: boolean }) {
+  const Title = asPage ? "h1" : "h2";
   return (
-    <section id="about" className="scroll-mt-16 py-14 sm:py-20 bg-white dark:bg-surface-darkCard">
+    <section id="about" className="relative scroll-mt-16 py-14 sm:py-20 bg-white dark:bg-surface-darkCard">
+      <Shoulders kind="traces" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="reveal grid grid-cols-1 lg:grid-cols-12 gap-x-8 gap-y-10 items-center">
           <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1">
-            <h2 className="section-title">I started with circuit boards and worked my way up to the cloud.</h2>
+            <Title className="section-title">I started with circuit boards and worked my way up to the cloud.</Title>
             <div className="mt-6 space-y-4 max-w-prose text-base sm:text-lg leading-relaxed text-brand-slate dark:text-gray-300">
               <p>
                 I got into engineering by soldering circuits and simulating power supplies. Then our ASME team took a drone

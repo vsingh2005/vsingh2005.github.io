@@ -17,21 +17,22 @@ function Tread() {
   );
 }
 
-/** The stretched "o" of Drone is a blade guard with a propeller in it. */
+/** The stretched "o" of Drone is a blade guard with a propeller in it, seen from a little above. It turns about an upright axis. */
 function Propeller() {
   const { star } = FIT_TITLES.drone;
   const [x, y, w, h] = star.inner;
-  const r = w / 2 - 15;
-  const blade = `M25 -12C${r * 0.3} -33 ${r * 0.62} -31 ${r * 0.93} -15C${r + 6} -9 ${r + 4} 4 ${r * 0.94} 6C${r * 0.6} 12 ${r * 0.35} 14 25 11Q21 0 25 -12Z`;
+  const r = w / 2 - 14;
+  const flat = (h / 2 - 9) / r;
+  // Drawn from straight above: the front edge is nearly straight, the back edge is round.
+  const blade = `M${r * 0.1} ${-r * 0.1}C${r * 0.35} ${-r * 0.2} ${r * 0.75} ${-r * 0.17} ${r * 0.97} ${-r * 0.07}Q${r * 1.02} ${r * 0.03} ${r * 0.95} ${r * 0.08}C${r * 0.7} ${r * 0.26} ${r * 0.35} ${r * 0.3} ${r * 0.1} ${r * 0.1}Z`;
   return (
     <>
       <path d={star.d} />
-      <g transform={`translate(${x + w / 2} ${y + h / 2})`}>
+      <g transform={`translate(${x + w / 2} ${y + h / 2}) scale(1 ${flat})`}>
         <g className="star-blades">
-          <path d={blade} />
-          <path d={blade} transform="rotate(180)" />
+          {[0, 120, 240].map((turn) => <path key={turn} d={blade} transform={`rotate(${turn})`} />)}
         </g>
-        <circle r="14" />
+        <circle r={r * 0.15} />
       </g>
     </>
   );

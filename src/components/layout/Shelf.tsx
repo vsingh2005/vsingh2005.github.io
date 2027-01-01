@@ -19,8 +19,10 @@ const STOPS: Stop[] = [
   { id: "drone", name: "Drone", at: 0.28, page: "asme-mechatronics", toy: picture("drone", "h-[2.1rem]") },
   { id: "turbine", name: "Turbine", at: 0.57, page: "doe-wind-turbine", toy: picture("turbine", "h-[2.75rem]") },
   { id: "rover", name: "Rover", at: 0.86, toy: picture("rover", "h-[2.3rem]") },
-  { id: "contact", name: "Contact", at: 1.1 },
+  { id: "contact", name: "Contact", at: 1 },
 ];
+
+const RUN = 300;
 
 /** The projects stand on the shelf. The character runs past them as the page scrolls, and stops where you stop. */
 export function Shelf() {
@@ -36,6 +38,7 @@ export function Shelf() {
     let frame = 0;
     let shown = NaN;
     let last = 0;
+    let speed = 0; // in pixels per second
 
     const goal = () => {
       const end = document.documentElement.scrollHeight - window.innerHeight;
@@ -63,11 +66,16 @@ export function Shelf() {
       const to = goal();
       const gap = Math.min(now - last, 34);
       last = now;
-      if (Number.isNaN(shown) || still.matches) shown = to;
-      const move = (to - shown) * (1 - Math.exp(-gap / 200));
-      const running = Math.abs(to - shown) > 0.004;
+      const width = rail.current.clientWidth || 1;
+      if (Number.isNaN(shown) || still.matches) { shown = to; speed = 0; }
+      // Pick up speed and slow down gently, and never run faster than legs can go.
+      const wish = Math.max(-RUN, Math.min(RUN, (to - shown) * width * 4.5));
+      speed += (wish - speed) * (1 - Math.exp(-gap / 110));
+      const move = (speed * gap) / 1000 / width;
+      const running = Math.abs(to - shown) * width > 1.5 || Math.abs(speed) > 12;
       shown = running ? shown + move : to;
-      me.current.style.transform = `translateX(${shown * rail.current.clientWidth}px)`;
+      if (!running) speed = 0;
+      me.current.style.transform = `translateX(${shown * width}px)`;
       me.current.classList.toggle("is-running", running);
       if (running) me.current.classList.toggle("is-back", move < 0);
       const close = home ? STOPS.find((s) => Math.abs(s.at - shown) < 0.045) : parked;

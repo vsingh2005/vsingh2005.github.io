@@ -273,7 +273,6 @@ export const PROJECTS: ProjectCaseStudy[] = [
     category: "Quantum & AI",
     period: "Nov 2025",
     featured: true,
-    award: "Hack the Herd Fall 2025",
     summary: "A camera and a neural network that recognize food, so a dining hall can see what gets thrown away. Two of us built it at Hack the Herd, and our team name was Frutiger Eco.",
     role: "I built the model, the live training, and the real-time recognition",
     organization: "Hack the Herd Fall 2025",

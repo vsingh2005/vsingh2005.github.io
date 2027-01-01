@@ -1,5 +1,6 @@
 import React from "react";
 import { FitTitle } from "@/components/ui/FitTitle";
+import { Shoulders } from "@/components/layout/Shoulders";
 import Link from "next/link";
 import { CloudPipeline } from "@/components/visuals/CloudPipeline";
 import { DroneExploded } from "@/components/visuals/DroneExploded";
@@ -38,7 +39,8 @@ export function ProjectsSection() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <h2 className="section-title">Things I&apos;ve built</h2>
 
-        <div id="docs" className="scroll-mt-10 mt-10 mb-14 sm:mb-20">
+        <div id="docs" className="relative scroll-mt-10 mt-10 mb-14 sm:mb-20">
+          <Shoulders kind="pages" />
           <h3 className={`text-3xl sm:text-4xl ${heading}`}>Docs pipeline at UMass IT</h3>
           <p className="mt-4 text-lg sm:text-xl leading-relaxed max-w-3xl text-brand-slate dark:text-gray-300">
             Teams wrote their docs in Bitbucket, then someone had to copy every page into Confluence so clients could read it. I built a CI/CD pipeline that does the copying and keeps the folders the way they were.{" "}
@@ -55,7 +57,9 @@ export function ProjectsSection() {
         <DroneExploded />
         <TurbineExploded />
 
-        <div id="rover" className="scroll-mt-10 reveal mt-16 sm:mt-24 grid lg:grid-cols-[1.35fr_1fr] gap-8 lg:gap-12 items-center">
+        <div className="relative pt-16 sm:pt-24">
+        <Shoulders kind="tracks" />
+        <div id="rover" className="scroll-mt-10 reveal grid lg:grid-cols-[1.35fr_1fr] gap-8 lg:gap-12 items-center">
           <div className="rounded-[2rem] p-6 sm:p-10 bg-[#9ddcbd] dark:bg-[#0c7552]">
           <img
             src="/images/projects/rover-assembled.webp?v=4"
@@ -97,6 +101,7 @@ export function ProjectsSection() {
         <p className="mt-14">
           <Link href="/projects/" className="text-link">See all {PROJECTS.length} projects</Link>
         </p>
+        </div>
       </div>
     </section>
   );

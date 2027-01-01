@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "About | Vansh" };
 export default function AboutPage() {
   return (
     <>
-      <AboutSection />
+      <AboutSection asPage />
       <SkillsSection />
     </>
   );
