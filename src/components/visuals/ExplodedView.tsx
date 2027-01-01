@@ -504,7 +504,7 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
         ref={pinned}
         className="exploded-pinned max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-4 lg:gap-8 pt-6 lg:pt-0"
       >
-        <div className={`lg:col-span-4 ${flip ? "lg:order-last" : ""}`}>{children}
+        <div className={`exploded-text lg:col-span-4 ${flip ? "lg:order-last" : ""}`}>{children}
           {notes && (
             <>
               <PartTray drawing={drawing} note={note} pick={(n) => pick(n, true)} />

@@ -51,15 +51,14 @@ export function TurbineExploded() {
     <ExplodedView id="turbine" drawing={TURBINE} flip media={<TurbineMedia />}>
       <FitTitle name="turbine" />
       <p className="mt-3 sm:mt-5 text-lg sm:text-xl xl:text-2xl font-semibold text-brand-navy dark:text-white">
-        2nd place in presentation.
+        2nd place in presentation, at the 2026 Collegiate Wind Competition.
       </p>
       <p className="mt-3 sm:mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
         I led the electrical subteam. Our electronics rectify the generator&apos;s three-phase AC to DC, regulate the
         voltage as the wind changes, and brake the rotor with relays in an emergency.
       </p>
-      <p className="short-hide hidden sm:block mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
-        We built it for the U.S. Department of Energy&apos;s 2026 Collegiate Wind Competition. The tail fin gives it
-        passive yaw, so it turns into the wind by itself.
+      <p className="short-hide tall-only hidden sm:block mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
+        The U.S. Department of Energy runs the competition. The tail fin turns the turbine into the wind by itself.
       </p>
       <p className="mt-2 sm:mt-6">
         <Link href="/projects/doe-wind-turbine/" className="text-link">See the electronics</Link>

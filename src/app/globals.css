@@ -772,12 +772,12 @@ body {
   background: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.5));
   -webkit-backdrop-filter: blur(20px) saturate(190%);
   backdrop-filter: blur(20px) saturate(190%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 0 -8px 16px -10px rgb(255 255 255 / 0.8), 0 10px 30px rgb(20 30 50 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.45), 0 10px 30px rgb(20 30 50 / 0.16);
 }
 
 .dark .shelf-bar {
   background: linear-gradient(rgb(46 54 71 / 0.72), rgb(24 29 40 / 0.68));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 -10px 18px -12px rgb(255 255 255 / 0.28), 0 12px 34px rgb(0 0 0 / 0.42);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 34px rgb(0 0 0 / 0.42);
 }
 
 /* An open menu needs a calmer background to stay readable. */
@@ -855,7 +855,7 @@ body {
   }
 }
 
-/* The display case. Its floor carries the names. */
+/* The display case. */
 .shelf-case {
   display: flex;
   align-self: stretch;
@@ -878,13 +878,13 @@ body {
     margin-block: 0.4rem;
     padding-inline: 1rem 0.5rem;
     border-radius: 1.15rem;
-    background: linear-gradient(rgb(20 30 55 / 0.1), rgb(20 30 55 / 0.05) calc(100% - 1.15rem), rgb(20 30 55 / 0.15) calc(100% - 1.15rem));
-    box-shadow: inset 0 2px 6px rgb(20 30 55 / 0.18), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+    background: rgb(20 30 55 / 0.09);
+    box-shadow: inset 0 2px 6px rgb(20 30 55 / 0.16);
   }
 
   .dark .shelf-case {
-    background: linear-gradient(rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.16) calc(100% - 1.15rem), rgb(255 255 255 / 0.1) calc(100% - 1.15rem));
-    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.5), inset 0 -1px 0 rgb(255 255 255 / 0.16);
+    background: rgb(0 0 0 / 0.3);
+    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.45);
   }
 
   .shelf-rail {
@@ -1399,7 +1399,7 @@ body {
   bottom: 0;
   display: none;
   width: calc(50vw - var(--page) / 2);
-  overflow: hidden;
+  overflow: clip; /* not hidden: that would stop the sticky parts */
   pointer-events: none;
   color: #c3cad5;
 }
@@ -1422,8 +1422,10 @@ body {
   }
 }
 
-.shoulder > svg {
-  display: block;
+.shoulder-base {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 .for-flight .shoulder,
@@ -1499,19 +1501,77 @@ body {
   stroke: #ff5722;
 }
 
+/* Things that move sit in their own layers, so the browser slides them without drawing anything again. */
+.shoulder-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.shoulder-pulse,
+.shoulder-gust,
+.shoulder-blades {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
 .shoulder-pulse {
-  stroke: #ff5722;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-dasharray: 3 97;
-  opacity: 0;
+  width: 1.1rem;
+  height: 4px;
+  border-radius: 9px;
+  background: #ff5722;
+  offset-anchor: center;
 }
 
 .shoulder-gust {
   opacity: 0;
 }
 
-.shoulder-rider {
+/* Hangs at one height of the window while the section scrolls past. The browser does this by itself. */
+.shoulder-anchor {
+  position: sticky;
+  top: var(--hang);
+  height: 0;
+  z-index: 1;
+}
+
+/* Fades the part of the route that is still ahead. */
+.shoulder-ahead {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 400vh;
+  background: #a9c3ff;
+  opacity: 0.55;
+}
+
+.dark .shoulder-ahead {
+  background: #1f4fd1;
+}
+
+.for-tracks .shoulder-ahead {
+  background: #fbfbf9;
+  opacity: 0.7;
+}
+
+.dark .for-tracks .shoulder-ahead {
+  background: #0e0f12;
+}
+
+.shoulder-gates {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.for-flight .shoulder-anchor.is-rider,
+.for-tracks .shoulder-anchor.is-rider {
+  z-index: 3;
+}
+
+.shoulder-rider,
+.shoulder-loop {
   position: absolute;
   left: 0;
   top: 0;
@@ -1524,6 +1584,11 @@ body {
   position: absolute;
   transform: translate(-50%, -50%);
   max-width: none;
+}
+
+/* Nothing moves in a section that is off the screen. */
+.shoulder:not(.is-near) * {
+  animation-play-state: paused !important;
 }
 
 /* The small drone and rover are flat shapes. Only the big drawings are CAD. */
@@ -1610,19 +1675,16 @@ html:not(.dark) .tiny-boom {
     transform-origin: 0 14px;
   }
 
-  .shoulder-mill {
+  .shoulder-blades {
     animation: shoulder-mill 7s linear infinite;
   }
 
   .shoulder-pulse {
-    opacity: 1;
     animation: shoulder-pulse 12s linear infinite;
   }
 
   .shoulder-gust {
-    opacity: 1;
-    animation: star-gust 5s ease-in-out infinite;
-    stroke-dasharray: 1 1.2;
+    animation: shoulder-gust 5s linear infinite;
   }
 }
 
@@ -1640,11 +1702,29 @@ html:not(.dark) .tiny-boom {
 
 @keyframes shoulder-pulse {
   from {
-    stroke-dashoffset: 3;
+    offset-distance: 0%;
   }
 
   to {
-    stroke-dashoffset: -97;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes shoulder-gust {
+  0% {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+
+  25%,
+  45% {
+    opacity: 1;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateX(2.5rem);
   }
 }
 
@@ -1779,5 +1859,29 @@ html:not(.dark) .tiny-boom {
   [data-wait] img,
   .page-skeleton i {
     animation: none !important;
+  }
+}
+
+/* Room between the text and the edge of its colored card. */
+@media (min-width: 1024px) {
+  .exploded-text {
+    padding-block: 2.5rem 1.5rem;
+  }
+}
+
+@media (max-height: 1099px) {
+  .tall-only {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  .exploded-text {
+    padding-block: 1.75rem 0;
+  }
+
+  .exploded-text .part-note {
+    margin-top: 0.75rem;
+    height: 7.5rem;
   }
 }

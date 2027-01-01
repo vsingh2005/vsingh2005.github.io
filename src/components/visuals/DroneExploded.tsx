@@ -61,7 +61,7 @@ export function DroneExploded() {
         It&apos;s a 3D-printed FPV quadcopter with a servo-driven grabber that can pick up a one-inch cube and fly off with it. I built it with the UMass
         ASME team for IAM3D 2025.
       </p>
-      <p className="short-hide exploded-extra hidden sm:block mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
+      <p className="short-hide tall-only exploded-extra hidden sm:block mt-5 text-base leading-relaxed max-w-prose text-brand-slate dark:text-gray-300">
         All the electronics live in one box that slides into the chassis. If the frame broke, we could swap it without
         rewiring anything.
       </p>
