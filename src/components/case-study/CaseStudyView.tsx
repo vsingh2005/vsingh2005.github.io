@@ -5,10 +5,34 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProjectCaseStudy } from "@/data/portfolioData";
 import { PROJECT_IMAGES } from "@/data/projectMedia";
-import { CompareSlider } from "@/components/visuals/CompareSlider";
+import { Shoulders } from "@/components/layout/Shoulders";
+import { DroneStory } from "@/components/case-study/DroneStory";
+import { RoverStory } from "@/components/case-study/RoverStory";
+import { TurbineStory } from "@/components/case-study/TurbineStory";
+
+// The three machines have their own pages.
+const STORIES: Record<string, React.ComponentType> = {
+  "asme-mechatronics": DroneStory,
+  "doe-wind-turbine": TurbineStory,
+  "excavation-rover": RoverStory,
+};
+
+// What travels down the sides of each page, and in which color (by day, at night).
+const SIDES: Record<string, [React.ComponentProps<typeof Shoulders>["kind"], string, string]> = {
+  "asme-mechatronics": ["flight", "#3b6ef0", "#6f97ff"],
+  "doe-wind-turbine": ["wind", "#e0622a", "#ff8a52"],
+  "excavation-rover": ["tracks", "#1f9468", "#2fa97a"],
+  "umass-cloud-iac": ["mail", "#3b6ef0", "#6f97ff"],
+  "quantum-hybrid-nn": ["qubits", "#8b6df2", "#9d84f5"],
+  hacktheherd: ["food", "#35a06f", "#45b985"],
+  "ringos-notepad": ["notes", "#2f8fc4", "#5ab4e6"],
+  "security-incident-response": ["trail", "#d4574a", "#ef7a6c"],
+  "stem-embedded-platform": ["spark", "#e0901a", "#ffb02e"],
+  synccraft: ["mine", "#8a7f74", "#8d95a5"],
+};
 
 const heading = "text-2xl font-display font-extrabold text-brand-navy dark:text-white";
-const body = "text-base sm:text-lg leading-relaxed text-brand-slate dark:text-gray-300";
+const body = "text-lg sm:text-[1.3rem] sm:leading-[1.65] text-brand-slate dark:text-gray-300";
 const rule = "border-surface-lightBorder dark:border-surface-darkBorder";
 
 export function CaseStudyView({
@@ -29,6 +53,7 @@ export function CaseStudyView({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const Story = STORIES[project.slug];
   const images = PROJECT_IMAGES[project.slug] ?? [];
 
   const facts = [
@@ -38,8 +63,12 @@ export function CaseStudyView({
     ["Award", project.award],
   ].filter((f): f is [string, string] => Boolean(f[1]));
 
+  const side = SIDES[project.slug];
+
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <div className="relative" style={side && ({ "--ink-day": side[1], "--ink-night": side[2] } as React.CSSProperties)}>
+      {side && <Shoulders kind={side[0]} page />}
+    <article className="relative max-w-[71rem] mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <Link href="/projects/" className="text-link inline-flex items-center gap-2">
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         All projects
@@ -73,6 +102,7 @@ export function CaseStudyView({
         ))}
       </dl>
 
+      {Story ? <Story /> : <>
       {images.length > 0 && (
         <div className={`mt-14 grid gap-10 items-end ${images.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {images.map((img) => (
@@ -91,26 +121,6 @@ export function CaseStudyView({
       )}
 
       <div className="mt-12 space-y-12">
-        {project.slug === "asme-mechatronics" && (
-          <section>
-            <h2 className={heading}>Will the chassis hold?</h2>
-            <p className={`mt-5 mb-8 ${body}`}>
-              The team simulated 100 newtons pressing on the rover&apos;s chassis, 2.5 times the heaviest load it was
-              designed to lift. The middle sagged by about 0.04 mm. Drag the handle to see where.
-            </p>
-            <CompareSlider
-              before={{ src: "/images/projects/chassis-plain.webp", label: "Chassis" }}
-              after={{ src: "/images/projects/chassis-load.webp", label: "Under load" }}
-              alt="Rover chassis under simulated load. It bends most at the center, shown in red, and hardly at all at the wheels, shown in blue."
-              width={1200}
-              height={732}
-            />
-            <p className="mt-3 text-base text-brand-slate dark:text-gray-400">
-              Red moved the most, blue the least. Simulation by the UMass ASME IAM3D team, from its 2026 design report.
-            </p>
-          </section>
-        )}
-
         <section>
           <h2 className={heading}>The problem</h2>
           <p className={`mt-5 ${body}`}>{project.problem}</p>
@@ -134,10 +144,12 @@ export function CaseStudyView({
           </section>
         )}
 
-        <section>
-          <h2 className={heading}>A few details</h2>
-          <p className={`mt-5 ${body}`}>{project.keyFeatures.join(" ")}</p>
-        </section>
+        {project.keyFeatures.length > 0 && (
+          <section>
+            <h2 className={heading}>A few details</h2>
+            <p className={`mt-5 ${body}`}>{project.keyFeatures.join(" ")}</p>
+          </section>
+        )}
 
         <section>
           <h2 className={heading}>What happened</h2>
@@ -149,6 +161,7 @@ export function CaseStudyView({
           <p className={`mt-5 ${body}`}>{project.technologies.join(", ")}</p>
         </section>
       </div>
+      </>}
 
       <nav aria-label="More projects" className={`mt-16 pt-8 border-t grid sm:grid-cols-2 gap-8 ${rule}`}>
         {prevProject ? (
@@ -167,5 +180,6 @@ export function CaseStudyView({
         )}
       </nav>
     </article>
+    </div>
   );
 }

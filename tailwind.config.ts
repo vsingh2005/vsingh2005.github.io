@@ -40,8 +40,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-rounded)", "system-ui", "sans-serif"],
-        display: ["var(--font-rounded)", "system-ui", "sans-serif"],
+        sans: ["var(--font-reading)", "system-ui", "sans-serif"],
+        display: ["var(--font-title)", "system-ui", "sans-serif"],
         mono: ["ui-monospace", "Consolas", "monospace"],
       },
       boxShadow: {

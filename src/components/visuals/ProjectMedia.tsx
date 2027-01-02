@@ -49,8 +49,13 @@ export function TurbineMedia() {
   return (
     <div className={`${frame} grid grid-cols-2 gap-x-5 gap-y-6 lg:gap-6 lg:grid-cols-[1.778fr_0.8fr_1.333fr]`}>
       <figure className="col-span-2 lg:col-span-1">
-        <img src="/images/projects/turbine-control.webp" alt="Control box, red emergency stop button and laptop on a bench beside the wind tunnel" loading="lazy" decoding="async" className={`${picture} aspect-video`} />
-        <figcaption className={caption}>The control electronics and the normally closed emergency stop.</figcaption>
+        <LoopingVideo
+          src="/images/projects/turbine-tunnel.mp4"
+          poster="/images/projects/turbine-tunnel.webp"
+          label="The turbine spins inside the competition's wind tunnel, seen through the glass"
+          className={`${picture} aspect-video`}
+        />
+        <figcaption className={caption}>In the wind tunnel at the 2026 competition.</figcaption>
       </figure>
       <figure>
         <img src="/images/projects/turbine-close.webp" alt="Close view of the turbine's white blades and grey nose cone" loading="lazy" decoding="async" className={`${picture} aspect-[4/5]`} />
@@ -63,7 +68,31 @@ export function TurbineMedia() {
           label="The turbine's three blades change pitch during a bench test, in slow motion"
           className={`${picture} aspect-[4/5] lg:aspect-[4/3]`}
         />
-        <figcaption className={caption}>Bench-testing the blade pitch control.</figcaption>
+        <figcaption className={caption}>Gears in the hub turn all three blades at once.</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+export function RoverMedia() {
+  return (
+    <div className={`${frame} grid grid-cols-2 gap-x-5 gap-y-6 lg:gap-6 lg:grid-cols-[1.778fr_1.25fr_1fr]`}>
+      <figure className="col-span-2 lg:col-span-1">
+        <img src="/images/projects/rover/real-side.webp" alt="The real rover from the side, with a bronze claw on a long arm, a coral bucket, and blue wheels" loading="lazy" decoding="async" className={`${picture} aspect-video`} />
+        <figcaption className={caption}>The real one, with its arm all the way out.</figcaption>
+      </figure>
+      <figure>
+        <img src="/images/projects/rover/real-front.webp" alt="The rover on a tiled floor with its claw open" loading="lazy" decoding="async" className={`${picture} aspect-[5/4]`} />
+        <figcaption className={caption}>Claw open, wires everywhere.</figcaption>
+      </figure>
+      <figure>
+        <LoopingVideo
+          src="/images/projects/rover/dump-side.mp4"
+          poster="/images/projects/rover/dump-side.webp"
+          label="The coral bucket lifts and tips over on the workbench, again and again"
+          className={`${picture} aspect-[5/4] lg:aspect-square`}
+        />
+        <figcaption className={caption}>The bucket, dumping nothing yet.</figcaption>
       </figure>
     </div>
   );

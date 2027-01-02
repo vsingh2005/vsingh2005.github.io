@@ -11,7 +11,7 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-20 border-t border-surface-lightBorder dark:border-surface-darkBorder py-8">
+    <footer className="relative mt-12 soft-floor pt-16 pb-8">
       {/* The Mii naps on the footer's top border */}
       <div className="absolute -top-[80px] sm:-top-[96px] right-6 sm:right-16 lg:right-32">
         <MiiSleepingMascot />

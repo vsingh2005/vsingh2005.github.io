@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Shoulders } from "@/components/layout/Shoulders";
 import { Check, AlertCircle } from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 import { mailTo } from "@/lib/mail";
@@ -11,7 +10,6 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
   const Sub = asPage ? "h2" : "h3";
   const [formData, setFormData] = useState({
     name: "",
-    email: "",
     subject: "",
     message: "",
   });
@@ -24,11 +22,6 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
 
     if (!formData.name.trim() || formData.name.trim().length < 2) {
       errs.name = "Please add your name.";
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email.trim() || !emailRegex.test(formData.email.trim())) {
-      errs.email = "That email doesn't look right. Can you check it?";
     }
 
     if (!formData.subject.trim() || formData.subject.trim().length < 3) {
@@ -50,7 +43,7 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
     // Direct email client dispatch
     mailTo(
       `[Portfolio Inquiry] ${formData.subject}`,
-      `From: ${formData.name} (${formData.email})\n\nMessage:\n${formData.message}`
+      `From: ${formData.name}\n\nMessage:\n${formData.message}`
     );
 
     setSubmitted(true);
@@ -58,7 +51,6 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
 
   return (
     <section id="contact" className="relative py-14 sm:py-20">
-      <Shoulders kind="traces" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Direct Outreach & Socials */}
@@ -67,7 +59,7 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
               <Title className="section-title">
                 Hiring? I can start in January 2027, and I&apos;d love to hear from you.
               </Title>
-              <p className="text-lg text-brand-slate dark:text-gray-300 leading-relaxed font-normal">
+              <p className="text-lg xl:text-xl text-brand-slate dark:text-gray-300 leading-relaxed font-normal">
                 I&apos;m looking for work in cloud infrastructure, embedded software, or systems engineering. If you just want to talk about a project, that&apos;s fine too.
               </p>
             </div>
@@ -102,7 +94,7 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
                   <button
                     onClick={() => {
                       setSubmitted(false);
-                      setFormData({ name: "", email: "", subject: "", message: "" });
+                      setFormData({ name: "", subject: "", message: "" });
                     }}
                     className="btn-primary"
                   >
@@ -117,11 +109,11 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
                     </Sub>
                   </div>
 
-                  {/* Name & Email Row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Name */}
+                  <div>
                     <div className="space-y-1">
                       <label htmlFor="contact-name" className="text-base font-semibold text-brand-navy dark:text-gray-200 block">
-                        Your Name
+                        Your name
                       </label>
                       <input
                         id="contact-name"
@@ -140,31 +132,6 @@ export function ContactSection({ asPage = false }: { asPage?: boolean }) {
                         <p className="text-base text-rose-700 dark:text-rose-400 flex items-center gap-1 mt-0.5">
                           <AlertCircle className="w-4 h-4" />
                           <span>{errors.name}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <label htmlFor="contact-email" className="text-base font-semibold text-brand-navy dark:text-gray-200 block">
-                        Your Email
-                      </label>
-                      <input
-                        id="contact-email"
-                        required
-                        aria-invalid={Boolean(errors.email)}
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => {
-                          setFormData({ ...formData, email: e.target.value });
-                          if (errors.email) setErrors({ ...errors, email: "" });
-                        }}
-                        placeholder="jane.doe@example.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl text-base bg-surface-light dark:bg-surface-dark text-brand-navy dark:text-white border border-zinc-500 transition-colors font-sans"
-                      />
-                      {errors.email && (
-                        <p className="text-base text-rose-700 dark:text-rose-400 flex items-center gap-1 mt-0.5">
-                          <AlertCircle className="w-4 h-4" />
-                          <span>{errors.email}</span>
                         </p>
                       )}
                     </div>

@@ -1,23 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import Image from "next/image";
-import { Channel, ChannelTv } from "@/components/graphics/ChannelTv";
+import { Channel, CHANNELS, ChannelTv } from "@/components/graphics/ChannelTv";
+import { TvBody, TvDial } from "@/components/graphics/TvBody";
 
 export function MiiHeroMascot({ className = "" }: { className?: string }) {
   const [clicked, setClicked] = useState(false);
   const [channel, setChannel] = useState<Channel | null>(null);
+  const [dial, setDial] = useState(0);
+
+  const tune = useCallback((next: Channel | null) => {
+    setChannel(next);
+    if (next) setDial(CHANNELS.indexOf(next));
+  }, []);
 
   return (
     <div className={`hero-tv select-none ${className}`}>
       <div className="hero-tv-scene">
         <div className="tv-set">
-          <div className="tv-case">
-            <ChannelTv onChannel={setChannel} />
-          </div>
-          <div className="tv-chin" aria-hidden="true"><span /><i /><i /><i /></div>
+          <TvBody />
+          <ChannelTv onChannel={tune} />
+          <TvDial channel={dial} />
         </div>
-        <div className="tv-stand" aria-hidden="true" />
         <button
           type="button"
           onClick={() => {

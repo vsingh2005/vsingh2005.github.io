@@ -14,7 +14,7 @@ export function HeroSection() {
           <h1 className="text-[2.65rem] sm:text-6xl lg:text-[3.5rem] font-display font-extrabold leading-[1.02] text-brand-navy dark:text-white">
             I build robots, cloud tools, and <span className="text-accent">things that spin.</span>
           </h1>
-          <p className="mt-6 text-lg leading-relaxed max-w-xl text-brand-slate dark:text-gray-300">
+          <p className="hero-lead mt-6 text-lg leading-relaxed max-w-xl text-brand-slate dark:text-gray-300">
             Hi, I&apos;m Vansh. I got my computer engineering degree at UMass Amherst in 2026, and I&apos;m there until May 2027
             for a master&apos;s in business analytics. I automate cloud work at UMass IT. Outside of that I build robots,
             power electronics, and the occasional quantum neural network.
@@ -32,7 +32,7 @@ export function HeroSection() {
               Quick summary
             </button>
           </div>
-          <p className="mt-6 text-base text-brand-slate dark:text-gray-400">
+          <p className="hero-note mt-6 text-base text-brand-slate dark:text-gray-400">
             I&apos;m looking for full-time and internship roles, and I can start in January 2027. I&apos;m a US citizen, so you won&apos;t need to sponsor me.
           </p>
         </div>

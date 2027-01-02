@@ -16,18 +16,20 @@ export interface Channel {
 
 const DRONE = "/projects/asme-mechatronics/";
 
+const ROVER = "/projects/excavation-rover/";
+
 const TURBINE = "/projects/doe-wind-turbine/";
 
-const CHANNELS: Channel[] = [
-  { name: "Drone crash", project: "Payload Drone", href: DRONE, file: "drone-crash-slow", label: "Two drones fly into each other and fall, in slow motion", says: "Ouch. Still got 2nd" },
-  { name: "Turbine, exploded", project: "Wind Turbine", href: TURBINE, file: "cad-turbine", label: "The wind turbine's CAD model comes apart and goes back together", says: "Every part, in CAD" },
-  { name: "Over the roofs", project: "FPV flight", href: "/projects/", file: "fpv-roof", label: "View from an FPV drone as it banks over a long roof", says: "Hold on" },
-  { name: "Rover, exploded", project: "Excavation Rover", href: DRONE, file: "cad-rover", label: "The excavation rover's CAD model comes apart and goes back together", says: "This one digs" },
-  { name: "Grabber test", project: "Payload Drone", href: DRONE, file: "drone-hover", label: "The drone hovers over a box in the workshop with its grabber open", says: "Look at the claw" },
-  { name: "Blade pitch test", project: "Wind Turbine", href: TURBINE, file: "turbine-pitch", label: "The turbine's three blades change pitch on the bench", says: "That's blade pitch" },
-  { name: "Drone, exploded", project: "Payload Drone", href: DRONE, file: "cad-drone", label: "The drone's CAD model comes apart and goes back together", says: "Mostly 3D-printed" },
-  { name: "Practice lap", project: "Payload Drone", href: DRONE, file: "drone-lap", label: "Our drone takes off and flies through a white gate", says: "Ours is the black one" },
-  { name: "Campus flight", project: "FPV flight", href: "/projects/", file: "campus-flight", label: "Slow view over the UMass campus, filmed from a drone", says: "UMass, from above" },
+export const CHANNELS: Channel[] = [
+  { name: "Drone Crash", project: "Payload Drone", href: DRONE, file: "drone-crash-slow", label: "Two drones fly into each other and fall, in slow motion", says: "Ouch. Still got 2nd" },
+  { name: "Wind Tunnel", project: "Wind Turbine", href: TURBINE, file: "turbine-tunnel-tv", label: "The turbine spins inside the competition's wind tunnel, seen through the glass", says: "Competition day" },
+  { name: "Roof Flight", project: "FPV flight", href: "/projects/", file: "fpv-roof", label: "View from an FPV drone as it banks over a long roof", says: "Hold on" },
+  { name: "Bucket Dump", project: "Excavation Rover", href: ROVER, file: "rover-dump-tv", label: "The rover's coral bucket lifts and tips over on a workbench", says: "And it dumps" },
+  { name: "Grabber Test", project: "Payload Drone", href: DRONE, file: "drone-hover", label: "The drone hovers over a box in the workshop with its grabber open", says: "Look at the grabber" },
+  { name: "Blade Pitch", project: "Wind Turbine", href: TURBINE, file: "turbine-pitch", label: "The turbine's three blades change pitch on the bench", says: "The blades turn too" },
+  { name: "Claw Test", project: "Excavation Rover", href: ROVER, file: "rover-claw-tv", label: "The rover's white test claw opens and closes, moved by a silver actuator", says: "This one digs" },
+  { name: "Practice Lap", project: "Payload Drone", href: DRONE, file: "drone-lap", label: "Our drone takes off and flies through a white gate", says: "Ours is the black one" },
+  { name: "Campus Flight", project: "FPV flight", href: "/projects/", file: "campus-flight-long", label: "Slow view over the UMass campus, filmed from a drone", says: "UMass, from above" },
 ];
 
 const MENU_TIME = 3000; // how long the menu stays before the next clip starts by itself
@@ -89,6 +91,16 @@ export function ChannelTv({ onChannel }: { onChannel: (channel: Channel | null) 
     onChannel(CHANNELS[index]);
   };
 
+  // The dial on the case
+  useEffect(() => {
+    const turn = () => {
+      if (phase === "menu") play(next.current);
+      else if (phase === "on") change(1);
+    };
+    window.addEventListener("tv-next", turn);
+    return () => window.removeEventListener("tv-next", turn);
+  });
+
   const start = (event: React.MouseEvent, href: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return; // leave "open in a new tab" alone
     event.preventDefault();
@@ -138,7 +150,7 @@ export function ChannelTv({ onChannel }: { onChannel: (channel: Channel | null) 
                 onBlur={() => setPointed(null)}
                 onClick={() => { setPointed(null); play(i); }}
               >
-                <img src={`/images/projects/${c.file}.webp?v=4`} alt="" />
+                <img src={`/images/projects/${c.file}.webp?v=5`} alt="" />
               </button>
           ))}
         </div>
@@ -159,8 +171,8 @@ export function ChannelTv({ onChannel }: { onChannel: (channel: Channel | null) 
             <video
               ref={video}
               key={channel.file}
-              src={`/images/projects/${channel.file}.mp4?v=4`}
-              poster={`/images/projects/${channel.file}.webp?v=4`}
+              src={`/images/projects/${channel.file}.mp4?v=5`}
+              poster={`/images/projects/${channel.file}.webp?v=5`}
               aria-label={channel.label}
               muted
               playsInline

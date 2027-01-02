@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { forgetPlaces, pageEnd, placeOf, scrolled } from "@/lib/places";
 import { usePathname } from "next/navigation";
 
 interface Stop {
@@ -12,13 +13,13 @@ interface Stop {
   toy?: React.ReactNode; // only the big builds stand on the shelf; the runner also passes the other stops
 }
 
-const picture = (file: string, height: string) => <img src={`/images/shelf/${file}.webp`} alt="" className={`${height} w-auto max-w-none`} />;
+const picture = (file: string, height: string) => <img src={`/images/shelf/${file}.webp?v=2`} alt="" className={`${height} w-auto max-w-none`} />;
 
 const STOPS: Stop[] = [
   { id: "docs", name: "Docs pipeline", at: 0.06, page: "umass-cloud-iac" },
-  { id: "drone", name: "Drone", at: 0.28, page: "asme-mechatronics", toy: picture("drone", "h-[2.1rem]") },
-  { id: "turbine", name: "Turbine", at: 0.57, page: "doe-wind-turbine", toy: picture("turbine", "h-[2.75rem]") },
-  { id: "rover", name: "Rover", at: 0.86, toy: picture("rover", "h-[2.3rem]") },
+  { id: "drone", name: "Drone", at: 0.28, page: "asme-mechatronics", toy: picture("drone", "h-[2.25rem]") },
+  { id: "turbine", name: "Turbine", at: 0.57, page: "doe-wind-turbine", toy: picture("turbine", "h-[2.65rem]") },
+  { id: "rover", name: "Rover", at: 0.86, page: "excavation-rover", toy: picture("rover", "h-[2.45rem]") },
   { id: "contact", name: "Contact", at: 1 },
 ];
 
@@ -39,21 +40,23 @@ export function Shelf() {
     let shown = NaN;
     let last = 0;
     let speed = 0; // in pixels per second
+    let width = rail.current?.clientWidth || 1;
+    forgetPlaces();
 
     const goal = () => {
-      const end = document.documentElement.scrollHeight - window.innerHeight;
-      if (!home) return end > 0 ? window.scrollY / end : 0;
-      if (end - window.scrollY < 4) return STOPS[STOPS.length - 1].at;
+      const end = pageEnd();
+      if (!home) return end > 0 ? scrolled() / end : 0;
+      if (end - scrolled() < 4) return STOPS[STOPS.length - 1].at;
       // Spread the page over the shelf, so each section lines up with its own toy.
-      const eye = window.scrollY + window.innerHeight * 0.3;
+      const eye = scrolled() + window.innerHeight * 0.3;
       let before = { y: window.innerHeight * 0.3, at: 0 };
       for (const stop of STOPS) {
-        const el = document.getElementById(stop.id);
-        if (!el) continue;
-        const y = el.getBoundingClientRect().top + window.scrollY + 40;
+        const place = placeOf(stop.id);
+        if (!place) continue;
+        const y = place.top + 40;
         if (eye < y) return before.at + ((stop.at - before.at) * Math.max(0, eye - before.y)) / (y - before.y);
         // Wait beside the toy for as long as its section is on the screen.
-        const leave = Math.max(y, el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.25);
+        const leave = Math.max(y, place.bottom - window.innerHeight * 0.25);
         if (eye < leave) return stop.at;
         before = { y: leave, at: stop.at };
       }
@@ -66,7 +69,6 @@ export function Shelf() {
       const to = goal();
       const gap = Math.min(now - last, 34);
       last = now;
-      const width = rail.current.clientWidth || 1;
       if (Number.isNaN(shown) || still.matches) { shown = to; speed = 0; }
       // Pick up speed and slow down gently, and never run faster than legs can go.
       const wish = Math.max(-RUN, Math.min(RUN, (to - shown) * width * 4.5));
@@ -90,11 +92,12 @@ export function Shelf() {
 
     queue();
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
+    const resize = () => { width = rail.current?.clientWidth || 1; queue(); };
+    window.addEventListener("resize", resize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
+      window.removeEventListener("resize", resize);
     };
   }, [path]);
 

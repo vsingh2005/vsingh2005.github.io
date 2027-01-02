@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SoftJump } from "@/components/layout/SoftJump";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -7,15 +8,24 @@ import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { PERSONAL_INFO, PROJECTS } from "@/data/portfolioData";
 
-// M PLUS Rounded 1c, a Japanese rounded typeface. Kept in the repo, so the build needs no network.
-const rounded = localFont({
+// Two round typefaces. Fredoka for titles, buttons, and the menu; Nunito for reading. Kept in the repo, so the build needs no network.
+const display = localFont({
   src: [
-    { path: "../fonts/m-plus-rounded-1c-latin-400-normal.woff2", weight: "400" },
-    { path: "../fonts/m-plus-rounded-1c-latin-500-normal.woff2", weight: "500" },
-    { path: "../fonts/m-plus-rounded-1c-latin-700-normal.woff2", weight: "600 700" },
-    { path: "../fonts/m-plus-rounded-1c-latin-800-normal.woff2", weight: "800 900" },
+    { path: "../fonts/fredoka-latin-500-normal.woff2", weight: "400 600" },
+    { path: "../fonts/fredoka-latin-600-normal.woff2", weight: "700 900" },
   ],
-  variable: "--font-rounded",
+  variable: "--font-title",
+  display: "swap",
+});
+
+const reading = localFont({
+  src: [
+    { path: "../fonts/nunito-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/nunito-latin-600-normal.woff2", weight: "500" },
+    { path: "../fonts/nunito-latin-700-normal.woff2", weight: "600 700" },
+    { path: "../fonts/nunito-latin-800-normal.woff2", weight: "800 900" },
+  ],
+  variable: "--font-reading",
   display: "swap",
 });
 
@@ -77,7 +87,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark scroll-smooth ${rounded.variable}`}
+      className={`dark scroll-smooth ${display.variable} ${reading.variable}`}
     >
       <body className="antialiased selection:bg-brand-ember selection:text-brand-charcoal relative font-sans transition-colors duration-200">
         <ThemeProvider>
@@ -85,6 +95,8 @@ export default function RootLayout({
           <div className="min-h-screen flex flex-col">
             {/* Top Navigation */}
             <Navbar projects={PROJECTS.map(({ slug, title, subtitle }) => ({ slug, title, subtitle }))} />
+
+            <SoftJump />
 
             {/* Main Content */}
             <PageSkeleton />

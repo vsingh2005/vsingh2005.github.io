@@ -309,43 +309,56 @@ export const PROJECTS: ProjectCaseStudy[] = [
   {
     id: "asme-mechatronics",
     slug: "asme-mechatronics",
-    title: "Payload Drone & Excavation Rover",
-    subtitle: "A racing drone in 2025, a digging rover in 2026",
+    title: "Payload Drone",
+    subtitle: "A 3D-printed racing drone that picks up a cube",
     category: "Embedded & Hardware",
-    period: "Sep 2024 - Present",
+    period: "2024 to 2025 season",
     featured: true,
-    award: "2nd place globally at ASME IAM3D, for the drone",
-    summary: "I've worked on two 3D-printed machines with the UMass ASME team. The first is a racing drone that picks up a small cube, and it came in 2nd globally against 40+ universities. The second is a rover that digs. I led the three people who built its controls.",
-    role: "Electronics lead on the drone, then controls lead on the rover",
+    award: "2nd place globally at ASME IAM3D",
+    summary: "A 3D-printed racing drone that picks up a small cube and flies off with it. I led the electronics. It came in 2nd globally, against 40+ universities.",
+    role: "Electronics lead",
+    organization: "ASME IAM3D team, UMass Amherst",
+    technologies: ["SpeedyBee F405 flight controller", "RadioMaster radio", "LiPo power", "SolidWorks", "Altair Inspire", "3D printing (PLA)"],
+    metrics: [
+      { label: "Result", value: "2nd place globally", description: "More than 40 universities competed" },
+      { label: "Grabber test", value: "400+ cycles", description: "It opened and closed for about 10 minutes, and the servo barely warmed up" },
+      { label: "Size", value: "29.7 cm, motor to motor", description: "The rules allowed 33 cm" }
+    ],
+    problem: "IAM3D asks student teams to design a machine and 3D-print it. In 2025 it was a drone that could race and carry a one-inch cube.",
+    architecture: {
+      title: "How it works",
+      description: "The electronics sit in one box. When a frame broke, we swapped it and kept the wiring.",
+      points: [
+        "The grabber is a servo with flexible fingers. The year before, the team used an electromagnet, and it had to land within millimeters of the cube."
+      ]
+    },
+    keyFeatures: [],
+    results: [
+      "The blade guards used to snap on, but they rattled in flight. We switched to screws.",
+      "One bad solder joint kept burning out a capacitor, so we redid every connection in the drone."
+    ],
+    links: {}
+  },
+  {
+    id: "excavation-rover",
+    slug: "excavation-rover",
+    title: "Excavation Rover",
+    subtitle: "A small excavator that digs in sand",
+    category: "Embedded & Hardware",
+    period: "2025 to 2026 season",
+    featured: true,
+    summary: "A 3D-printed excavator that fits in a 30 cm cube. It drives through sand, digs things out, and carries them off in its own bucket. I led the three people who built its controls.",
+    role: "Controls lead, three people",
     organization: "ASME IAM3D team, UMass Amherst",
     technologies: ["Teensy 4.0", "ExpressLRS radio", "BTS7960 motor drivers", "LiPo and 5 V power", "SolidWorks", "3D printing (PLA)"],
     metrics: [
-      { label: "Drone", value: "2nd place globally", description: "More than 40 universities competed" },
-      { label: "Grabber test", value: "400+ cycles", description: "It opened and closed for about 10 minutes, and the servo barely warmed up" },
-      { label: "Rover size", value: "29.5 x 24.7 x 30.4 cm", description: "The rules allowed a 30.48 cm cube" }
+      { label: "Size", value: "29.5 x 24.7 x 30.4 cm", description: "The rules allowed a 30.48 cm cube" },
+      { label: "Lifts", value: "A 10 cm iron cube", description: "About 40 newtons. The frame was simulated at 2.5 times that" }
     ],
-    problem: "IAM3D asks student teams to design a machine and 3D-print it. In 2025 it was a drone that could race and carry a one-inch cube. In 2026 it was a rover that could dig, lift, and store material, and still fit inside a 30.48 cm cube.",
-    architecture: {
-      title: "How we drive the rover",
-      description: "My subteam built the rover's electronics. You steer it by radio, and a Teensy 4.0 turns your stick movements into wheels, arm, and claw.",
-      points: [
-        "The radio is an ExpressLRS receiver, which passes the stick positions to the Teensy.",
-        "The motor drivers report how much current each motor pulls. When one jams, the current jumps and the Teensy shuts it off.",
-        "The motors run on 14.8 V from the battery. The electronics get their own 5 V supply.",
-        "Small stick movements are softened, so you can be precise and still go full speed."
-      ]
-    },
-    keyFeatures: [
-      "The rover's upper body turns on a ring, so the arm can swing around while the wheels stay put.",
-      "The drone's electronics sit in one box. When a frame broke, we swapped it and kept the wiring.",
-      "The grabber is a servo with flexible fingers. The year before, the team used an electromagnet, and it had to land within millimeters of the cube."
-    ],
-    results: [
-      "The blade guards used to snap on, but they rattled in flight. We switched to screws.",
-      "One bad solder joint kept burning out a capacitor, so we redid every connection in the drone.",
-      "We went through several faulty Teensy boards on the rover, and fixed a motor drive that arrived broken.",
-      "The rover's claw broke when it closed crooked, so we printed another one."
-    ],
+    problem: "",
+    architecture: { title: "", description: "", points: [] },
+    keyFeatures: [],
+    results: [],
     links: {}
   },
   {
@@ -363,7 +376,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     technologies: ["Arduino Uno", "C++", "Three-phase rectifier", "Buck converters", "Relays", "CNC machining"],
     metrics: [
       { label: "First spin", value: "about 9 m/s", description: "The wind speed where the first prototype started on its own" },
-      { label: "Peak voltage", value: "7.5 V at 13 m/s", description: "Estimated power at that wind speed was 81 to 128 W" },
+      { label: "First prototype", value: "7.5 V at 13 m/s", description: "The highest we measured in the wind tunnel" },
       { label: "Final rotor", value: "39.81 W predicted", description: "From the team's calculations for the redesigned rotor" }
     ],
     problem: "A turbine's voltage goes up and down with the wind. The controller has to squeeze out what it can in light wind, hold steady in strong wind, and stop everything if the load comes off or someone hits the stop button.",

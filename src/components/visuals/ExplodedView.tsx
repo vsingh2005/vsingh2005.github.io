@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { OUTLINES } from "@/data/outlines";
+import { scrolled } from "@/lib/places";
 import { Shoulders } from "@/components/layout/Shoulders";
 
 export interface ExplodedPart {
@@ -70,7 +71,22 @@ export interface ExplodedSpinners {
   pictures: number[][];
 }
 
+/** A claw, pre-drawn from shut to wide open, and the actuators whose rods move with it. */
+export interface ExplodedJaws {
+  sheet: string;
+  density: number;
+  part: string;
+  // One picture's size and its offset from the part's own corner, in drawing units; then each picture's place in the sheet.
+  size: number[];
+  offset: number[];
+  pictures: number[][];
+  rest: number; // how far open it stands when the labels show, from 0 to 1
+  // Each picture: place in the sheet in pixels, then size in drawing units. Steps: turn in degrees about the hinge, and how far the rod is out.
+  pushers: Record<string, { body: number[]; rod: number[]; hinge: number[]; along: number[]; steps: number[][] }>;
+}
+
 export interface ExplodedDrawing {
+  jaws?: ExplodedJaws;
   sheetSize?: [number, number]; // the sheet in pixels, for the small pictures
   notes?: ExplodedNote[];
   spinners?: ExplodedSpinners;
@@ -97,11 +113,17 @@ const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 
 const STEPS = 120;
 const SPREAD = 16; // how many steps the camera path is averaged over
-const FOLLOW = 90; // milliseconds the drawing takes to close most of the gap to the scroll position
+const FOLLOW = 38; // milliseconds the drawing takes to close most of the gap to the scroll position
 
-const TURNS = 600; // degrees the rotor turns on its way in; a multiple of 120, so it stops with one blade up
+const TURNS = 480; // degrees the rotor turns on its way in; a multiple of 120, so it stops with one blade up
+
+const BITES = 3.5; // how often the claw opens and shuts on the way
 
 const SPINS = 1440; // the same for propellers, which are quicker
+
+// The fastest a rotor or propeller may turn, in degrees per second. Any faster and its blades seem to jump.
+const TOP_SPEED = { rotor: 420, spinners: 1100 };
+const WEIGHT = 130; // milliseconds it takes to speed up or slow down
 
 interface Camera { x: number; y: number; zoom: number }
 
@@ -142,11 +164,11 @@ function rotorBox(r: ExplodedRotor, e: number) {
   return { left: at.blades[0] - w, right: at.blades[0] + w, top: at.blades[1] - h, bottom: at.blades[1] + h };
 }
 
-function drawRotor(ctx: CanvasRenderingContext2D, r: ExplodedRotor, sheet: HTMLImageElement, e: number, angle: number) {
+function drawRotor(ctx: CanvasRenderingContext2D, r: ExplodedRotor, sheet: Sheet, e: number, angle: number) {
   const at = placeRotor(r, e);
   const m = ctx.getTransform();
   const picture = ([sx, sy, w, h, x, y]: number[]) =>
-    ctx.drawImage(sheet, sx, sy, w * r.density, h * r.density, x, y, w, h);
+    ctx.drawImage(sheet.picture, sx * sheet.scale, sy * sheet.scale, w * r.density * sheet.scale, h * r.density * sheet.scale, x, y, w, h);
 
   const det = r.up[0] * r.side[1] - r.side[0] * r.up[1];
   const blade = (turn: number) => {
@@ -191,7 +213,20 @@ function drawRotor(ctx: CanvasRenderingContext2D, r: ExplodedRotor, sheet: HTMLI
   ctx.setTransform(m);
 }
 
-function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: HTMLImageElement, x: number, y: number, angle: number, way: number) {
+/** A sheet, already at the size it is drawn in. Scaling a big picture down on every frame is slow. */
+interface Sheet { picture: CanvasImageSource; scale: number }
+
+/** Unpacked and scaled away from the main thread, so the page keeps scrolling meanwhile. */
+async function prepare(file: Blob, density: number, wanted: number): Promise<Sheet> {
+  const scale = Math.min(1, Math.max(0.25, wanted / density));
+  const full = await createImageBitmap(file);
+  if (scale > 0.97) return { picture: full, scale: 1 };
+  const picture = await createImageBitmap(full, { resizeWidth: Math.round(full.width * scale), resizeHeight: Math.round(full.height * scale), resizeQuality: "high" });
+  full.close();
+  return { picture, scale };
+}
+
+function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: Sheet, x: number, y: number, angle: number, way: number) {
   const step = 120 / s.pictures.length;
   const deg = ((angle % 120) + 120) % 120;
   const index = Math.round(deg / step);
@@ -204,8 +239,36 @@ function drawSpinner(ctx: CanvasRenderingContext2D, s: ExplodedSpinners, sheet: 
   ctx.scale(way, 1);
   // Turn the nearest picture the rest of the way, flat on the ground.
   ctx.transform(c, -n * s.tilt, n / s.tilt, c, 0, 0);
-  ctx.drawImage(sheet, sx, sy, w * s.density, h * s.density, ox, oy, w, h);
+  ctx.drawImage(sheet.picture, sx * sheet.scale, sy * sheet.scale, w * s.density * sheet.scale, h * s.density * sheet.scale, ox, oy, w, h);
   ctx.restore();
+}
+
+/** How far open the claw is. It swings between shut and wide open, and ends at rest. */
+const bite = (rest: number, turn: number) => 0.5 - 0.5 * Math.cos(2 * Math.PI * BITES * turn + Math.acos(1 - 2 * rest));
+
+/** Draws the claw or one of its actuators. False if the part is neither. */
+function drawJaw(ctx: CanvasRenderingContext2D, j: ExplodedJaws, sheet: Sheet, id: string, x: number, y: number, open: number) {
+  const at = clamp(open) * (j.pictures.length - 1);
+  const k = j.density * sheet.scale;
+  if (id === j.part) {
+    const [sx, sy] = j.pictures[Math.round(at)];
+    const [w, h] = j.size;
+    ctx.drawImage(sheet.picture, sx * sheet.scale, sy * sheet.scale, w * k, h * k, x + j.offset[0], y + j.offset[1], w, h);
+    return true;
+  }
+  const pusher = j.pushers[id];
+  if (!pusher) return false;
+  const [a, b] = [pusher.steps[Math.floor(at)], pusher.steps[Math.ceil(at)]];
+  const [turn, out] = a.map((v, i) => v + (b[i] - v) * (at % 1));
+  const [hx, hy] = pusher.hinge;
+  ctx.save();
+  ctx.translate(x + hx, y + hy);
+  ctx.rotate((turn * Math.PI) / 180);
+  // The rod first: the tube hides its other end.
+  for (const [[sx, sy, w, h], by] of [[pusher.rod, out], [pusher.body, 0]] as [number[], number][])
+    ctx.drawImage(sheet.picture, sx * sheet.scale, sy * sheet.scale, w * k, h * k, by * pusher.along[0] - hx, by * pusher.along[1] - hy, w, h);
+  ctx.restore();
+  return true;
 }
 
 /**
@@ -275,7 +338,7 @@ function planCamera(d: ExplodedDrawing): Camera[] {
   return zooms.map((zoom, i) => ({ x: xs[i], y: ys[i], zoom }));
 }
 
-function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, path: Camera[], sheet: HTMLImageElement, e: number, turnSheet: HTMLImageElement | null, turn: number, lit: string[], dim: number) {
+function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, path: Camera[], sheet: Sheet, e: number, turnSheet: Sheet | null, turn: number, lit: string[], dim: number) {
   const { frame } = d;
   const scale = ctx.canvas.width / frame.width;
   const i = Math.min(STEPS - 1, Math.floor(e * STEPS));
@@ -285,7 +348,7 @@ function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, path: Camera[],
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingQuality = "low"; // the sheet already has the right size
   ctx.setTransform(
     zoom, 0, 0, zoom,
     (scale * frame.width) / 2 - zoom * mix("x"),
@@ -299,7 +362,8 @@ function draw(ctx: CanvasRenderingContext2D, d: ExplodedDrawing, path: Camera[],
       drawSpinner(ctx, d.spinners, turnSheet, x, y, -SPINS * turn, way);
       continue;
     }
-    ctx.drawImage(sheet, p.sx, p.sy, p.w * DENSITY, p.h * DENSITY, x, y, p.w, p.h);
+    if (d.jaws && turnSheet && drawJaw(ctx, d.jaws, turnSheet, p.id, x, y, bite(d.jaws.rest, turn))) continue;
+    ctx.drawImage(sheet.picture, p.sx * sheet.scale, p.sy * sheet.scale, p.w * DENSITY * sheet.scale, p.h * DENSITY * sheet.scale, x, y, p.w, p.h);
   }
   ctx.globalAlpha = 1;
   if (d.rotor && turnSheet) drawRotor(ctx, d.rotor, turnSheet, e, -TURNS * turn);
@@ -392,7 +456,7 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
 
   /** The part under the pointer once the drawing is fully apart. Small parts win over the ring around them. */
   const noteAt = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!notes || Number(stage.current?.style.getPropertyValue("--labels") || 0) < 0.9) return null;
+    if (!notes || Number(pinned.current?.style.getPropertyValue("--labels") || 0) < 0.9) return null;
     const box = event.currentTarget.getBoundingClientRect();
     const x = frame.left + ((event.clientX - box.left) / box.width) * frame.width;
     const y = frame.top + ((event.clientY - box.top) / box.height) * frame.height;
@@ -406,50 +470,99 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx || !track.current || !pinned.current || !stage.current) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sheet = new Image();
+    let source: Blob | null = null;
+    let sheet: Sheet | null = null;
     let queued = 0;
     let ready = false;
-    const turning = drawing.rotor ?? drawing.spinners;
-    const turnSheet = turning ? new Image() : null;
+    const turning = drawing.rotor ?? drawing.spinners ?? drawing.jaws;
+    let turnSource: Blob | null = null;
+    let turnSheet: Sheet | null = null;
+    let prepared = 0; // pixels per drawing unit that the sheets are ready for
     let shown = NaN; // the progress on screen, which trails the scroll position a little
     let last = 0;
+    let spun = NaN; // the turning on screen. It has weight: it speeds up and slows down by itself
+    let pace = 0;
+    const fastest = drawing.rotor ? TOP_SPEED.rotor / TURNS : drawing.spinners ? TOP_SPEED.spinners / SPINS : Infinity;
     let dim = 0; // how far the parts that are not picked have faded
     const path = planCamera(drawing);
+    const closest = Math.max(...path.map((c) => c.zoom));
+    // Where things are on the page. Measured when the layout changes, not while scrolling.
+    let top = 0;
+    let height = 0;
+    let room = 1;
+    let pin = 0;
+    let labels = "";
+
+    const measure = () => {
+      if (!track.current || !pinned.current) return;
+      top = track.current.getBoundingClientRect().top + window.scrollY;
+      height = track.current.offsetHeight;
+      room = height - pinned.current.offsetHeight;
+      pin = parseFloat(getComputedStyle(pinned.current).top) || 0;
+    };
+
+    const scale = async () => {
+      if (!source) return;
+      const wanted = (ctx.canvas.width / frame.width) * closest;
+      if (prepared && Math.abs(wanted / prepared - 1) < 0.08) return;
+      prepared = wanted;
+      const next = await Promise.all([prepare(source, DENSITY, wanted), turnSource && turning ? prepare(turnSource, turning.density, wanted) : null]);
+      if (prepared !== wanted) return; // the window changed again in the meantime
+      [sheet, turnSheet] = next;
+      ready = true;
+      queue();
+      setLoaded(true);
+      // Draw once while it is still off the screen, so the graphics card has the pictures before they are needed.
+      if (Number.isNaN(shown)) { shown = -window.innerHeight / Math.max(1, room); spun = NaN; paint(); shown = NaN; }
+    };
+
+    const turnAt = () => {
+      const from = -window.innerHeight / Math.max(1, room);
+      const left = 1 - clamp((shown - from) / (0.74 - from));
+      return still.matches ? 0 : left * left;
+    };
 
     const paint = () => {
       // Blades turn from the moment the drawing scrolls into view, and slow to a stop before the labels appear.
-      const room = Math.max(1, (track.current?.offsetHeight ?? 0) - (pinned.current?.offsetHeight ?? 0));
-      const from = -window.innerHeight / room;
-      const left = 1 - clamp((shown - from) / (0.74 - from));
-      draw(ctx, drawing, path, sheet, clamp((shown - 0.06) / 0.72), turnSheet, still.matches ? 0 : left * left, lit.current, dim);
+      if (!sheet) return;
+      draw(ctx, drawing, path, sheet, clamp((shown - 0.06) / 0.72), turnSheet, Number.isNaN(spun) ? turnAt() : spun, lit.current, dim);
     };
 
     const render = (now: number) => {
       queued = 0;
-      if (!ready || !track.current || !pinned.current || !stage.current) return;
-      const room = track.current.offsetHeight - pinned.current.offsetHeight;
-      const top = parseFloat(getComputedStyle(pinned.current).top) || 0;
-      const p = still.matches || room <= 0 ? 1 : Math.min(1, (top - track.current.getBoundingClientRect().top) / room);
+      if (!ready || !pinned.current) return;
+      const from = top - scrolled();
+      const p = still.matches || room <= 0 ? 1 : Math.min(1, (pin - from) / room);
       // Off screen, keep up without drawing, so only the drawing in view uses the graphics card.
-      const area = track.current.getBoundingClientRect();
-      if (area.bottom < -200 || area.top > window.innerHeight + 200) { shown = p; return; }
+      if (from + height < -200 || from > window.innerHeight + 200) { shown = p; spun = NaN; return; }
       // A mouse wheel moves the page in jumps. Glide to the new position instead of jumping with it.
       const gap = Math.min(now - last, 34);
       last = now;
       shown = Number.isNaN(shown) || still.matches ? p : shown + (p - shown) * (1 - Math.exp(-gap / FOLLOW));
       if (Math.abs(p - shown) < 0.0005) shown = p;
+      const wish = turnAt();
+      if (Number.isNaN(spun) || still.matches || fastest === Infinity) { spun = wish; pace = 0; }
+      else {
+        const t = gap / 1000;
+        const want = Math.max(-fastest, Math.min(fastest, (wish - spun) * 7));
+        pace += (want - pace) * (1 - Math.exp(-gap / WEIGHT));
+        spun += pace * t;
+        if (Math.abs(wish - spun) < 0.0006 && Math.abs(pace) < 0.02) { spun = wish; pace = 0; }
+      }
       const settled = ease((shown - 0.74) / 0.12);
       if (settled < 0.5 && picked.current && !fromTray.current) { picked.current = false; setNote(null); }
       const goal = picked.current ? 1 : 0;
       dim = still.matches ? goal : dim + (goal - dim) * (1 - Math.exp(-gap / 70));
       if (Math.abs(goal - dim) < 0.01) dim = goal;
       paint();
-      stage.current.style.setProperty("--labels", String(settled));
-      pinned.current.style.setProperty("--labels", String(settled));
-      if (shown !== p || dim !== goal) queue();
+      const next = settled.toFixed(2);
+      if (next !== labels) pinned.current.style.setProperty("--labels", labels = next);
+      if (shown !== p || dim !== goal || spun !== wish) queue();
     };
     const queue = () => {
       if (queued) return;
+      const from = top - scrolled();
+      if (height && (from + height < -600 || from > window.innerHeight + 600) && !Number.isNaN(shown)) { shown = NaN; return; }
       // After a rest, count time from now, not from the last move.
       if (performance.now() - last > 100) last = performance.now() - 16;
       queued = requestAnimationFrame(render);
@@ -461,12 +574,14 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
       document.documentElement.style.setProperty("--covered", `${Math.min(80, Math.max(0, hidden || 0))}px`);
       // The observer can still fire once after the page has been left.
       if (!stage.current) return;
-      const width = Math.round(stage.current.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
+      measure();
+      const width = Math.min(2000, Math.round(stage.current.clientWidth * Math.min(window.devicePixelRatio || 1, 2)));
       if (ctx.canvas.width !== width) {
         ctx.canvas.width = width;
         ctx.canvas.height = Math.round((width * frame.height) / frame.width);
         // Setting the size clears the canvas, so draw again at once to avoid a blank flash.
         if (ready && !Number.isNaN(shown)) paint();
+        scale();
       }
       queue();
     };
@@ -475,20 +590,25 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
     const loader = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       loader.disconnect();
-      sheet.src = drawing.sheet;
-      if (turnSheet && turning) turnSheet.src = turning.sheet;
-      Promise.all([sheet.decode(), turnSheet?.decode()]).then(() => { ready = true; queue(); setLoaded(true); }).catch(() => {});
+      const get = (url: string) => fetch(url).then((answer) => answer.blob());
+      Promise.all([get(drawing.sheet), turning ? get(turning.sheet) : null])
+        .then((files) => { [source, turnSource] = files; return scale(); })
+        .catch(() => {});
     }, { rootMargin: "150% 0px" });
     loader.observe(track.current);
 
     const watcher = new ResizeObserver(resize);
     watcher.observe(stage.current);
+    // Anything above that grows or shrinks moves this drawing too.
+    const page = new ResizeObserver(() => { measure(); queue(); });
+    page.observe(document.body);
     window.addEventListener("resize", resize);
     window.addEventListener("scroll", queue, { passive: true });
     still.addEventListener("change", queue);
     return () => {
       cancelAnimationFrame(queued);
       watcher.disconnect();
+      page.disconnect();
       loader.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", queue);
@@ -498,7 +618,7 @@ export function ExplodedView({ id, drawing, flip = false, media, children }: {
 
   return (
     <div id={id} className="exploded-band relative">
-      <Shoulders kind={id === "turbine" ? "wind" : "flight"} />
+      <Shoulders kind={id === "turbine" ? "wind" : id === "rover" ? "tracks" : "flight"} />
     <div ref={track} className="exploded-track">
       <div
         ref={pinned}

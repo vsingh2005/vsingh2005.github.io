@@ -1,5 +1,4 @@
 import React from "react";
-import { Shoulders } from "@/components/layout/Shoulders";
 
 const Tool = ({ children }: { children: React.ReactNode }) => <strong className="font-bold text-brand-navy dark:text-white">{children}</strong>;
 
@@ -7,7 +6,6 @@ export function SkillsSection({ asPage = false }: { asPage?: boolean }) {
   const Title = asPage ? "h1" : "h2";
   return (
     <section id="skills" className="relative py-14 sm:py-20">
-      <Shoulders kind="traces" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <Title className="section-title">What I work with</Title>
         <div className="mt-7 max-w-4xl space-y-6 text-xl sm:text-2xl leading-relaxed text-brand-slate dark:text-gray-300">
