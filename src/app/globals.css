@@ -613,10 +613,15 @@ body {
   width: max(2rem, 7cqw);
   height: max(2rem, 7cqw);
   margin-top: calc(max(2rem, 7cqw) / -2);
+  display: grid;
+  place-items: center;
   color: #ffffff;
-  font-size: max(1rem, 4cqw);
-  line-height: 1;
-  text-shadow: 0 0 1cqw #000000;
+}
+
+.tv-arrow svg {
+  width: 66%;
+  height: 66%;
+  filter: drop-shadow(0 0 0.5cqw rgb(0 0 0 / 0.75));
 }
 
 .tv-arrow:hover {

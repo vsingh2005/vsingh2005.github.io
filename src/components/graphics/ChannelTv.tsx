@@ -20,6 +20,11 @@ const ROVER = "/projects/excavation-rover/";
 
 const TURBINE = "/projects/doe-wind-turbine/";
 
+/** A triangle with soft corners: the thick round outline makes them. */
+const Arrow = ({ back = false }: { back?: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5 17 12 8 17.5Z" transform={back ? "matrix(-1 0 0 1 24 0)" : undefined} fill="currentColor" stroke="currentColor" strokeWidth="5.5" strokeLinejoin="round" /></svg>
+);
+
 export const CHANNELS: Channel[] = [
   { name: "Drone Crash", project: "Payload Drone", href: DRONE, file: "drone-crash-slow", label: "Two drones fly into each other and fall, in slow motion", says: "Ouch. Still got 2nd" },
   { name: "Wind Tunnel", project: "Wind Turbine", href: TURBINE, file: "turbine-tunnel-tv", label: "The turbine spins inside the competition's wind tunnel, seen through the glass", says: "Competition day" },
@@ -179,8 +184,8 @@ export function ChannelTv({ onChannel }: { onChannel: (channel: Channel | null) 
               autoPlay
               onEnded={menu}
             />
-            <button type="button" className="tv-arrow left-[2cqw]" aria-label="Previous channel" onClick={() => change(-1)}>&#9664;</button>
-            <button type="button" className="tv-arrow right-[4cqw]" aria-label="Next channel" onClick={() => change(1)}>&#9654;</button>
+            <button type="button" className="tv-arrow left-[2cqw]" aria-label="Previous channel" onClick={() => change(-1)}><Arrow back /></button>
+            <button type="button" className="tv-arrow right-[4cqw]" aria-label="Next channel" onClick={() => change(1)}><Arrow /></button>
             <button type="button" className="tv-back" onClick={menu}>Menu</button>
           </div>
           <div className="tv-actions">
